@@ -1,43 +1,19 @@
 import Loading_Circle from '@/components/ui/loading_circle'
-import type { ExaminationSessionType } from '../types/exam_session'
 import { formatDate } from '@/utils/format'
 import {
   FiEdit2,
   FiEye,
   FiUpload,
 } from 'react-icons/fi'
+import ExaminationSessionStatusBadge from './ExaminationSessionStatusBadge'
+import type { ExamSessionType } from '@/features/manager/examination_session/types/exam_session_type'
 
 interface ExaminationSessionTableProps {
-  sessions?: ExaminationSessionType[]
+  sessions?: ExamSessionType[]
   loading?: boolean
   onUploadSelectedSession: (examinationSessionId: string) => void
   onViewDetail: (examinationSessionId: string) => void
   onEditSession: (examinationSessionId: string) => void
-}
-
-const SESSION_STATUS_LABEL: Record<number, string> = {
-  0: 'Nháp',
-  1: 'Đang diễn ra',
-  2: 'Đã đóng',
-  3: 'Đã hoàn thành',
-  4: 'Đã hủy',
-}
-
-const getStatusClassName = (status: number): string => {
-  switch (status) {
-    case 0:
-      return 'bg-bg-muted text-text-secondary'
-    case 1:
-      return 'bg-green-100 text-green-700'
-    case 2:
-      return 'bg-orange-100 text-orange-700'
-    case 3:
-      return 'bg-blue-100 text-blue-700'
-    case 4:
-      return 'bg-red-100 text-red-700'
-    default:
-      return 'bg-bg-muted text-text-secondary'
-  }
 }
 
 const ExaminationSessionTable = ({
@@ -143,11 +119,9 @@ const ExaminationSessionTable = ({
               </td>
 
               <td className="px-4 py-3">
-                <span
-                  className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${getStatusClassName(session.status)}`}
-                >
-                  {SESSION_STATUS_LABEL[session.status] ?? 'Không xác định'}
-                </span>
+               <ExaminationSessionStatusBadge
+                  sessionStatus={session.status}
+               />
               </td>
 
               <td className="px-4 py-3">

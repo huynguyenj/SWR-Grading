@@ -6,12 +6,13 @@ import {
     FiLayers,
 } from 'react-icons/fi'
 
-import { SESSION_STATUS_CLASS, SESSION_STATUS_LABEL, type ExaminationSessionType } from '@/features/examiner/management/examination/types/exam_session'
 import { formatDate } from '@/utils/format'
 import Loading_Circle from '@/components/ui/loading_circle'
+import ExaminationSessionStatusBadge from '@/features/examiner/management/examination/components/ExaminationSessionStatusBadge'
+import type { ExamSessionType } from '@/features/manager/examination_session/types/exam_session_type'
 
 interface StudentExamSessionTableProps {
-    examinationSessions?: ExaminationSessionType[]
+    examinationSessions?: ExamSessionType[]
     loading: boolean
 }
 
@@ -182,13 +183,9 @@ export default function StudentExamSessionTable({
 
                             {/* Status */}
                             <td className="px-4 py-3">
-                                    <span
-                                          className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
-                                          SESSION_STATUS_CLASS[session.status]
-                                          }`}
-                                    >
-                                          {SESSION_STATUS_LABEL[session.status]}
-                                    </span>
+                                  <ExaminationSessionStatusBadge
+                                    sessionStatus={session.status}
+                                  />
                             </td>
 
                             {/* Updated Date */}

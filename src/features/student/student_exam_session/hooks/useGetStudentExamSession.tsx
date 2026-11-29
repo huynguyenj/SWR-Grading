@@ -1,12 +1,12 @@
 import { useAuthStore } from '@/features/authentication/store/auth-store'
-import type { ExaminationSessionType } from '@/features/examiner/management/examination/types/exam_session'
+import type { ExamSessionType } from '@/features/manager/examination_session/types/exam_session_type'
 import useApiCall from '@/hooks/useApiCall'
 import type { PaginationType } from '@/types/pagination.type'
 import { useEffect, useState } from 'react'
 
 export default function useGetStudentExamSession() {
-  const { execute, loading } = useApiCall<PaginationType<ExaminationSessionType>>()
-  const [examinationSessionDataList, setExaminationSessionDataList] = useState<PaginationType<ExaminationSessionType>>()
+  const { execute, loading } = useApiCall<PaginationType<ExamSessionType>>()
+  const [examinationSessionDataList, setExaminationSessionDataList] = useState<PaginationType<ExamSessionType>>()
   const [currentExaminationSessionPage, setCurrentExaminationSessionPage] = useState(1)
   const [pageExaminationSessionSize, setPageExaminationSessionSize] = useState(10)
   const [refreshKey, setRefreshKey] = useState(0)
