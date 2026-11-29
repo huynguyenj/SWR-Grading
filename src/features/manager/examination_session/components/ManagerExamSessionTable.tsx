@@ -3,16 +3,12 @@ import { FaPlus } from 'react-icons/fa'
 
 import Button from '@/components/ui/button'
 import { formatDate } from '@/utils/format'
-
-import {
-  SESSION_STATUS_CLASS,
-  SESSION_STATUS_LABEL,
-  type ExaminationSessionType,
-} from '@/features/examiner/management/examination/types/exam_session'
 import Loading_Circle from '@/components/ui/loading_circle'
+import type { ExamSessionType } from '../types/exam_session_type'
+import ExaminationSessionStatusBadge from '@/features/examiner/management/examination/components/ExaminationSessionStatusBadge'
 
 interface ExaminationSessionTableProps {
-  sessions?: ExaminationSessionType[]
+  sessions?: ExamSessionType[]
   loading?: boolean
   onCreateGradingSession: (examSessionId: string) => void
   onViewDetail: (examSessionId: string) => void
@@ -174,13 +170,9 @@ export default function ManagerExamSessionTable({
 
               {/* Status */}
               <td className="px-4 py-3">
-                <span
-                  className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
-                    SESSION_STATUS_CLASS[session.status]
-                  }`}
-                >
-                  {SESSION_STATUS_LABEL[session.status]}
-                </span>
+                <ExaminationSessionStatusBadge
+                  sessionStatus={session.status}
+                />
               </td>
 
               {/* Actions */}

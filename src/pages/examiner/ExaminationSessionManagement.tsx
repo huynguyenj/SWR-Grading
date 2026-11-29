@@ -2,11 +2,11 @@ import { useMemo, useState } from 'react'
 
 import Pagination from '@/components/ui/pagination'
 import useGetExaminationSessionList from '@/features/admin/management/examination/hooks/useGetExaminationSessionList'
-import type { ExaminationSessionType } from '@/features/examiner/management/examination/types/exam_session'
 import ExaminationSessionTable from '@/features/examiner/management/examination/components/ExaminationSessionTable'
 import ExaminationSessionDetailModal from '@/features/manager/examination_session/components/ManagerExamSessionDetailModal'
 import UpdateExaminationSessionModal from '@/features/examiner/management/examination/components/UpdateExaminationSessionModal'
 import UploadStudentSubmissionModal from '@/features/examiner/management/examination/components/UploadStudentSubmissionModal'
+import type { ExamSessionType } from '@/features/manager/examination_session/types/exam_session_type'
 
 const ExaminationSessionManagement = () => {
   const {
@@ -38,7 +38,7 @@ const ExaminationSessionManagement = () => {
     [examinationSessionDataList?.items],
   )
 
-  const selectedSession = useMemo<ExaminationSessionType | undefined>(
+  const selectedSession = useMemo<ExamSessionType | undefined>(
     () =>
       sessions.find(
         (session) =>

@@ -1,5 +1,5 @@
 import Modal from '@/components/ui/modal'
-import type { ExaminationSessionType } from '@/features/examiner/management/examination/types/exam_session'
+import ExaminationSessionStatusBadge from '@/features/examiner/management/examination/components/ExaminationSessionStatusBadge'
 import { formatDate } from '@/utils/format'
 import {
   FiBookOpen,
@@ -7,9 +7,10 @@ import {
   FiLayers,
   FiUsers,
 } from 'react-icons/fi'
+import type { ExamSessionType } from '../types/exam_session_type'
 
 interface ExaminationSessionDetailModalProps {
-  session?: ExaminationSessionType
+  session?: ExamSessionType
   isOpen: boolean
   onClose: () => void
 }
@@ -80,10 +81,12 @@ export default function ExaminationSessionDetailModal({
                 value={session.students?.length ?? 0}
               />
 
-              <InfoItem
-                label="Trạng thái"
-                value={String(session.status)}
-              />
+            <div className="min-w-0">
+              <p className="text-xs text-text-muted">Trạng thái</p>
+              <p className="mt-1 break-words text-sm font-medium text-text-primary">
+                { session.status && <ExaminationSessionStatusBadge sessionStatus={session.status}/>}
+              </p>
+            </div>
             </div>
           </section>
 
