@@ -1,7 +1,6 @@
 
 
 import ManagerAiHumanScoreChart from './ManagerAiHumanScoreChart'
-import ManagerAiHumanAccuracyCard from './ManagerAiHumanAccuracyCard'
 import ManagerAiHumanAgreementChart from './ManagerAiHumanAgreementChart'
 import type { ManagerAiHumanStatisticsType } from '../types/manager_dashboard'
 
@@ -42,11 +41,11 @@ export default function ManagerAiHumanStatisticsSection({
       </div>
 
       {/* Accuracy metrics */}
-      <ManagerAiHumanAccuracyCard
+      {/* <ManagerAiHumanAccuracyCard
         averageScoreDifference={data.averageScoreDifference}
         meanAbsoluteError={data.meanAbsoluteError}
         acceptableDeviationRate={data.acceptableDeviationRate}
-      />
+      /> */}
 
       {/* Comparison charts */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-5">
