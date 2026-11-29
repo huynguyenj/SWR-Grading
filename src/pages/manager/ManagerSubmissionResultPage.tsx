@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FiAward } from 'react-icons/fi'
+import { FiAward, FiDownload, FiRefreshCw } from 'react-icons/fi'
 
 import Pagination from '@/components/ui/pagination'
 import SemesterSelect from '@/features/admin/management/semester/components/SemesterSelect'
@@ -8,6 +8,7 @@ import useGetOfficialSubmissions from '@/features/manager/submissions/hooks/useG
 import type { OfficialSubmission } from '@/features/manager/submissions/types/official_submission'
 import OfficialSubmissionTable from '@/features/manager/submissions/components/OfficialSubmissionTable'
 import ViewOfficialSubmissionModal from '@/features/manager/submissions/components/ViewOfficialSubmissionModal'
+import { exportOfficialSubmissionsToExcel } from '@/features/manager/submissions/utils/excel_resolver'
 
 
 export default function ManagerSubmissionResultPage() {
@@ -119,17 +120,33 @@ export default function ManagerSubmissionResultPage() {
           Danh sách kết quả chấm chính thức
         </p>
 
-        <button
-          type="button"
-          onClick={refresh}
-          disabled={loading}
-          className="inline-flex items-center gap-2 rounded-lg border border-border-default bg-bg-primary px-3 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-bg-muted disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <span className={loading ? 'animate-spin' : ''}>
-            ↻
-          </span>
-          Làm mới
-        </button>
+  <div className="flex items-center gap-2">
+    {/* Export Excel */}
+    <button
+      type="button"
+      onClick={() =>
+        exportOfficialSubmissionsToExcel(submissions)
+      }
+      disabled={loading || submissions.length === 0}
+      className="inline-flex items-center gap-2 rounded-lg bg-success/10 px-3 py-2 text-sm font-medium text-success transition-colors hover:bg-success/20 disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      <FiDownload className="h-4 w-4" />
+      Xuất Excel
+    </button>
+
+    {/* Refresh */}
+    <button
+      type="button"
+      onClick={refresh}
+      disabled={loading}
+      className="inline-flex items-center gap-2 rounded-lg border border-border-default bg-bg-primary px-3 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-bg-muted disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      <FiRefreshCw
+        className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`}
+      />
+      Làm mới
+    </button>
+  </div>
       </div>
 
       {/* ===== Table ===== */}
