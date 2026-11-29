@@ -20,8 +20,8 @@ export const managerNavItem: NavSection[] = [
         { label: 'Quản lí phiên chấm', href: '/manager/grading-session', icon: MdGrade },
         { label: 'Quản lí đơn', href: '/manager/application', icon: FaWpforms },
         { label: 'Quản lí giám khảo', href: '/manager/monitor', icon: FaUser },
-        { label: 'Danh sách bài làm', href: '/manager/submissions', icon: MdLibraryBooks },
-        { label: 'Báo cáo', href: '/manager/report', icon: HiDocumentReport },
+        { label: 'Danh sách kết quả', href: '/manager/submissions', icon: MdLibraryBooks },
+        { label: 'Báo cáo hiệu suất', href: '/manager/report', icon: HiDocumentReport },
     ],
   },
 ]
