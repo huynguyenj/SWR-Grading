@@ -18,10 +18,6 @@ export default function ExaminationPaperSetCard( {paperSet} : {paperSet: PaperSe
                 {paperSet.paperSetCode}
               </h4>
             </div>
-
-            <p className="mt-1 text-sm text-text-secondary">
-              {paperSet.description || 'Không có mô tả'}
-            </p>
           </div>
 
               <PaperSetStatusBadge status={paperSet.status} />
