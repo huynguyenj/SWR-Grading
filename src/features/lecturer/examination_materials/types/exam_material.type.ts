@@ -23,6 +23,7 @@ export type PaperSetType = {
   examinationStartDate: Date
   createdDate: string
   updatedDate: string
+  createById: string
   fileQuestionDocs: string
   fileAnswerRubric: string
   fileAnswerTemplate: string
@@ -47,4 +48,11 @@ type FilesType = {
 export type FileInformationType = {
   paperSetId: string
   files: FilesType[]
+}
+
+export interface PaperSetQuestionType {
+    questionId: string
+    title: string
+    content?: string | null
+    point?: number
 }
