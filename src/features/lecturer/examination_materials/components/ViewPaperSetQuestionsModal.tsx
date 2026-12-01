@@ -23,6 +23,8 @@ export default function ViewPaperSetQuestionsModal({
     description,
     onClose,
 }: ViewPaperSetQuestionsModalProps) {
+    console.log(description);
+    
     return (
         <Modal
             open={open}

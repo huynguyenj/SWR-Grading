@@ -41,7 +41,6 @@ export default function UploadSingleMaterialSectionV2({ isSelected, examination,
   useEffect(() => {
     if (isSelected && examination) {
       reset({
-        Description: '',
         ExaminationId: examination.examinationId,
       })
     }
@@ -77,6 +76,7 @@ export default function UploadSingleMaterialSectionV2({ isSelected, examination,
       onClose()
     }
   }
+  console.log(errors);
   
   return (
       <>
@@ -209,7 +209,7 @@ export default function UploadSingleMaterialSectionV2({ isSelected, examination,
               
               }
               {/* Thông tin chung bài thi */}
-               <div>
+               {/* <div>
                  <label className="block text-sm font-medium text-text-primary mb-1.5">
                    Nội dung
                  </label>
@@ -221,7 +221,7 @@ export default function UploadSingleMaterialSectionV2({ isSelected, examination,
                  {errors.Description && (
                    <p className="mt-1 text-xs text-danger">{errors.Description.message}</p>
                  )}
-               </div>
+               </div> */}
                <div className="flex justify-end gap-2 border-t border-border-default pt-4">
                  <Button
                    variant='basic'
