@@ -5,14 +5,20 @@ import Input from "@/components/ui/input"
 
 
 import type { ExaminationSessionType } from "../types/exam_session"
-import {
-    SESSION_STATUS_LABEL,
-} from "../types/exam_session"
 
 import { useEffect } from "react"
 import { Controller } from "react-hook-form"
 import useUpdateExaminationSession from "../hooks/useUpdateExaminationSession"
 
+const SESSION_STATUS_LABEL: Record<
+  number,
+  string
+> = {
+  0: 'Cấu hình',
+  1: 'Hoàn thành',
+  2: 'Kết thúc',
+  3: 'Đã hủy',
+}
 interface UpdateExaminationSessionModalProps {
     open: boolean
     onClose: () => void
