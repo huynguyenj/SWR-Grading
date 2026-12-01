@@ -65,7 +65,7 @@ export default function useUploadStudentFile({
       return false
     }
 
-    toast.success('Import danh sách sinh viên thành công')
+    toast.success('Upload danh sách sinh viên thành công')
     onRefresh?.()
     reset()
 
