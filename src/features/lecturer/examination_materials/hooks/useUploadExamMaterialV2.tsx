@@ -13,7 +13,6 @@ export const questionSchema = z.object({
 })
 
 export const examMaterialSchema = z.object({
-      Description: z.string().min(1, 'Hãy điền mô tả đề thi'),
       ExaminationId: z.string().min(1, 'Hãy chọn học kì phù hợp'),
       Questions: z.array(questionSchema).min(1, 'Phải có ít nhất 1 câu hỏi'),
       Question: z.instanceof(File, { error: 'File câu hỏi không được để trống' }).refine((file) => file.type === DOCX_MIME, 'File câu hỏi chỉ được upload dạng word'),
@@ -31,7 +30,7 @@ export default function useUploadExamMaterialV2() {
   const onSubmit = handleSubmit(async (values) => {
     // Có file trong payload -> phải gửi dạng multipart/form-data, không gửi JSON thường
     const formData = new FormData()
-    formData.append('Description', values.Description)
+    // formData.append('Description', values.Description ?? '')
     formData.append('ExaminationId', values.ExaminationId)
     values.Questions.forEach((question, index) => {
       formData.append(

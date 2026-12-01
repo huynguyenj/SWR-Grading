@@ -76,7 +76,7 @@ export default function ViewExamSessionModal({
     handleCloseQuestionsModal()
     onClose()
   }
-
+  
   return (
     <>
       <Modal
