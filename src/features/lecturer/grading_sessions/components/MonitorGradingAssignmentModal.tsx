@@ -122,6 +122,9 @@ export default function MonitorGradingAssignmentsModal({
                                                 Trạng thái
                                             </th>
                                             <th className="px-4 py-3 font-semibold">
+                                                Sinh viên
+                                            </th>
+                                            <th className="px-4 py-3 font-semibold">
                                                 Ngày phân công
                                             </th>
                                             <th className="px-4 py-3 font-semibold">
@@ -160,7 +163,9 @@ export default function MonitorGradingAssignmentsModal({
                                                             {getAssignmentStatus(assignment.status)}
                                                         </span>
                                                     </td>
-
+                                                    <td className="px-4 py-3 text-text-secondary">
+                                                       {assignment.studentCode} - {assignment.studentName}
+                                                    </td>
                                                     <td className="px-4 py-3 text-text-secondary">
                                                         {formatDate(assignment.assignedDate)}
                                                     </td>
