@@ -94,6 +94,19 @@ export default function CreateExamSessionModal({
                 <p className="mt-1 text-xs text-danger">{errors.startDate.message}</p>
               )}
             </div>
+              <div>
+              <label className="block text-sm font-medium text-text-primary mb-1.5">
+                Ngày kết thúc
+              </label>
+              <input
+                type="date"
+                {...register('endDate')}
+                className="w-full rounded-md border border-border-default bg-bg-primary px-3 py-2 text-sm text-text-primary outline-none focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/15"
+              />
+              {errors.endDate && (
+                <p className="mt-1 text-xs text-danger">{errors.endDate.message}</p>
+              )}
+            </div>
             {/* <div>
               <label className="block text-sm font-medium text-text-primary mb-1.5">
                 Giờ bắt đầu

@@ -183,7 +183,7 @@ function CreateApplicationModalContent({
                     >
                         <span className="flex items-center gap-2">
                             <FiSend size={15} />
-                            {loading ? 'Submitting...' : 'Submit Application'}
+                            {loading ? 'Submitting...' : 'Nộp đơn'}
                         </span>
                     </Button>
                 </div>

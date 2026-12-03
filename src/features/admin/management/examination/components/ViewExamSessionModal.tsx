@@ -115,25 +115,25 @@ export default function ViewExamSessionModal({
                     </div>
 
                     <div>
-                      <p className="text-xs text-text-muted">Tên đợt thi</p>
+                      <p className="text-xs text-text-muted">Tên kì thi</p>
                       <p className="mt-1 font-medium text-text-primary">
                         {detail.name}
                       </p>
                     </div>
 
-                    <div>
+                    {/* <div>
                       <p className="text-xs text-text-muted">Mã đợt thi</p>
                       <p className="mt-1 text-sm text-text-secondary">
                         {detail.examinationCode || '—'}
                       </p>
-                    </div>
+                    </div> */}
 
-                    <div>
+                    {/* <div>
                       <p className="text-xs text-text-muted">Mã học kỳ</p>
                       <p className="mt-1 text-sm text-text-secondary">
                         {detail.semesterId}
                       </p>
-                    </div>
+                    </div> */}
                   </div>
                 </section>
 
