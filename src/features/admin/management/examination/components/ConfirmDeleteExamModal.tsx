@@ -17,6 +17,12 @@ export default function ConfirmDeleteExamModal({
   const { onDelete, loading } = useDeleteExamination({ onRefresh: onRefresh, selectedDeleteExaminationId: examination?.examinationId })
   if (!open) return null
   if (!examination) return null
+  const handleDelete = async () => {
+    const isSuccess = await onDelete()
+    if (isSuccess) {
+      onClose()
+    }
+  }
   return (
     <Modal open={examination != null} onClose={onClose} title="Xác nhận">
       <div className="px-5 py-4 space-y-4">
@@ -32,7 +38,7 @@ export default function ConfirmDeleteExamModal({
           <Button
             type="submit"
             variant='danger'
-            onClick={onDelete}
+            onClick={handleDelete}
             className='disabled:bg-bg-muted text-text-primary'
           >
             {loading ? 'Đang xóa...' : 'Đồng ý'}

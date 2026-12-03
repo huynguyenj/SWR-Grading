@@ -1,7 +1,7 @@
 import Modal from '@/components/ui/modal'
 import Button from '@/components/ui/button'
 import Input from '@/components/ui/input'
-import useCreateSemester from '../hooks/useCreateSemester'
+import useCreateSemester, { type CreateSemesterType } from '../hooks/useCreateSemester'
 
 interface CreateSemesterModalProps {
   open: boolean
@@ -14,12 +14,19 @@ export default function CreateSemesterModal({
   onClose,
   onRefresh
 }: CreateSemesterModalProps) {
-  const { handleSubmit, onSubmit, register, errors, loading } = useCreateSemester({ onRefresh: onRefresh })
+  const { handleSubmit, onSubmit, register, errors, loading, reset } = useCreateSemester({ onRefresh: onRefresh })
   if (!open) return null
-
+  async function handleFormSubmit(data: CreateSemesterType) {
+      const success = await onSubmit(data)
+      if (success) {
+        reset()
+        onClose()
+      }
+    }
+  
   return (
     <Modal open={open} onClose={onClose} title="Tạo học kỳ mới">
-      <form onSubmit={handleSubmit(onSubmit)} className="px-5 py-4 space-y-4">
+      <form onSubmit={handleSubmit(handleFormSubmit)} className="px-5 py-4 space-y-4">
         <div>
           <label className="block text-sm font-medium text-text-primary mb-1.5">
             Tên học kỳ

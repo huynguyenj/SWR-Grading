@@ -14,11 +14,11 @@ const semesterSchema = z.object({
       path: ['endDate']
 })
 type CreateSemesterInput = z.input<typeof semesterSchema>
-type CreateSemesterType = z.output<typeof semesterSchema>
+export type CreateSemesterType = z.output<typeof semesterSchema>
 
 export default function useCreateSemester({ onRefresh }: { onRefresh: () => void }) {
   const { execute, loading } = useApiCall()
-  const { register, handleSubmit, formState: { errors } } = useForm<CreateSemesterInput, unknown, CreateSemesterType>({ resolver: zodResolver(semesterSchema) })
+  const { register, handleSubmit, formState: { errors }, reset } = useForm<CreateSemesterInput, unknown, CreateSemesterType>({ resolver: zodResolver(semesterSchema) })
   const onSubmit = async (createSemesterForm: CreateSemesterType) => {
       const body = {
             semesterCode: createSemesterForm.semesterCode,
@@ -27,7 +27,6 @@ export default function useCreateSemester({ onRefresh }: { onRefresh: () => void
             endDate: createSemesterForm.endDate.toISOString().split('T')[0],
             status: 0
       }
-      console.log(body);
       
       const data = await execute({
             apiUrl: '/semesters',
@@ -37,10 +36,11 @@ export default function useCreateSemester({ onRefresh }: { onRefresh: () => void
       })
       if (data.error) {
             toast.error(data.error.message)
-            return
+            return false
       }
       onRefresh()
       toast.success('Tạo học kì thành công')
+      return true
   }
-  return { register, handleSubmit, errors, loading, onSubmit }
+  return { register, handleSubmit, errors, loading, onSubmit, reset }
 }
