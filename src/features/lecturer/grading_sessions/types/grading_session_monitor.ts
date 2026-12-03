@@ -2,6 +2,8 @@ import type { AssignmentType } from "@/features/manager/grading_session/types/as
 
 export interface MonitorAssignmentType extends AssignmentType {
     submissionId: string
+    studentCode: string
+    studentName: string
 }
 
 export interface GradingSessionType {
