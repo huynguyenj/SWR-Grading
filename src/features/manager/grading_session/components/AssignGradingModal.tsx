@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react"
-import { FiUserPlus, FiPlus, FiTrash2, FiSearch } from "react-icons/fi"
+import {
+    FiUserPlus,
+    FiPlus,
+    FiTrash2,
+    FiSearch,
+    FiShuffle,
+} from "react-icons/fi"
 import Modal from "@/components/ui/modal"
 import Button from "@/components/ui/button"
 import Input from "@/components/ui/input"
@@ -21,11 +27,15 @@ export default function AssignGradingModal({
     isOpen,
     onClose,
     onRefresh,
-    totalSubmission
+    totalSubmission,
 }: AssignGradingModalProps) {
     const [selectedStaffId, setSelectedStaffId] = useState("")
+    
     // Cache monitor information across pages and searches
-    const [selectedMonitorMap, setSelectedMonitorMap] = useState<Record<string, ManagerAvailableMonitor>>({})
+    const [selectedMonitorMap, setSelectedMonitorMap] = useState<
+        Record<string, ManagerAvailableMonitor>
+    >({})
+
     const {
         handleSubmit,
         errors,
@@ -38,44 +48,40 @@ export default function AssignGradingModal({
         onSubmit,
         reset,
     } = useAssignGraders({ gradingSessionId, onRefresh })
+
     // Get available manager monitors
     const {
         managerMonitorDataList,
         loading: loadingMonitors,
-
         currentMonitorPage,
         pageMonitorSize,
         setCurrentMonitorPage,
         setPageMonitorSize,
-
         search,
         setSearch,
-
-        isBusySearch,
         setIsBusySearch,
-
         refresh: refreshMonitors,
     } = useGetAvailableManagerMonitors()
-
+    const [isAvailable, setIsAvailable] = useState(true)
     // Current page monitor list
     const monitorList = managerMonitorDataList?.items ?? []
 
     // Cache monitor information
     useEffect(() => {
-         const cacheMonitor = () => {
-          if (monitorList.length === 0) return
-  
-          setSelectedMonitorMap((previous) => {
-              const next = { ...previous }
-  
-              monitorList.forEach((monitor) => {
-                  next[monitor.id] = monitor
-              })
-  
-              return next
-          })
+        const cacheList = () => {
+            if (monitorList.length === 0) return
+    
+            setSelectedMonitorMap((previous) => {
+                const next = { ...previous }
+    
+                monitorList.forEach((monitor) => {
+                    next[monitor.id] = monitor
+                })
+    
+                return next
+            })
         }
-        cacheMonitor()
+        cacheList()
     }, [monitorList])
 
     // Resolve selected monitors from cached information
@@ -112,7 +118,14 @@ export default function AssignGradingModal({
     const handleBusyFilterChange = (
         event: React.ChangeEvent<HTMLInputElement>,
     ) => {
-        setIsBusySearch(event.target.checked)
+        console.log(event.target.checked);
+        if (event.target.checked ==  true) {
+            setIsBusySearch(false)
+            setIsAvailable(true)
+        } else {
+            setIsBusySearch(true)
+            setIsAvailable(false)
+        }
         setCurrentMonitorPage(1)
     }
 
@@ -122,6 +135,29 @@ export default function AssignGradingModal({
 
         addMonitor(selectedStaffId)
         setSelectedStaffId("")
+    }
+
+    // Automatically distribute submissions equally
+    const handleAutoSplitAssignment = () => {
+        if (
+            selectedMonitorIds.length === 0 ||
+            typeof totalSubmission !== "number" ||
+            !Number.isInteger(totalSubmission) ||
+            totalSubmission < 0
+        ) {
+            return
+        }
+
+        const monitorCount = selectedMonitorIds.length
+        const baseCount = Math.floor(totalSubmission / monitorCount)
+        const remainder = totalSubmission % monitorCount
+
+        selectedMonitorIds.forEach((monitorId, index) => {
+            const submissionCount =
+                baseCount + (index < remainder ? 1 : 0)
+
+            setSubmissionCount(monitorId, submissionCount)
+        })
     }
 
     // Submit assignment
@@ -164,9 +200,15 @@ export default function AssignGradingModal({
                     Chọn giảng viên và thiết lập số lượng bài nộp
                     cần chấm cho từng giảng viên.
                 </p>
+
                 <p className="text-sm text-text-secondary">
-                    Tổng số bài cần chấm: <span className="font-bold">{totalSubmission}</span>.
+                    Tổng số bài cần chấm:{" "}
+                    <span className="font-bold">
+                        {totalSubmission ?? 0}
+                    </span>
+                    .
                 </p>
+
                 {/* Monitor selection */}
                 <div>
                     <label
@@ -201,13 +243,13 @@ export default function AssignGradingModal({
                     <label className="mb-3 flex cursor-pointer items-center gap-2 text-sm text-text-secondary">
                         <input
                             type="checkbox"
-                            checked={isBusySearch}
+                            checked={isAvailable}
                             onChange={handleBusyFilterChange}
                             disabled={assigning}
                             className="h-4 w-4 accent-brand-orange"
                         />
 
-                        Chỉ hiển thị giảng viên đang bận
+                        Chỉ hiển thị giảng viên đang rảnh
                     </label>
 
                     {/* Monitor dropdown */}
@@ -239,6 +281,9 @@ export default function AssignGradingModal({
                                     value={monitor.id}
                                 >
                                     {monitor.fullName} - {monitor.staffCode}
+                                    {" "}({monitor.workingStatus} -{" "}
+                                    {monitor.inProgressCount} đang chấm -{" "}
+                                    {monitor.completedCount} hoàn thành)
                                 </option>
                             ))}
                         </select>
@@ -280,14 +325,36 @@ export default function AssignGradingModal({
 
                 {/* Selected monitors */}
                 <div>
-                    <div className="mb-2 flex items-center justify-between">
-                        <label className="text-sm font-medium text-text-primary">
-                            Giảng viên đã chọn
-                        </label>
+                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                            <label className="text-sm font-medium text-text-primary">
+                                Giảng viên đã chọn
+                            </label>
 
-                        <span className="rounded-full bg-brand-orange/10 px-2.5 py-1 text-xs font-medium text-brand-orange">
-                            {selectedMonitorIds.length} giảng viên
-                        </span>
+                            <span className="rounded-full bg-brand-orange/10 px-2.5 py-1 text-xs font-medium text-brand-orange">
+                                {selectedMonitorIds.length} giảng viên
+                            </span>
+                        </div>
+
+                        {/* Auto split button */}
+                        {selectedMonitorIds.length > 0 && (
+                            <Button
+                                type="button"
+                                variant="default"
+                                size="basic"
+                                onClick={handleAutoSplitAssignment}
+                                disabled={
+                                    assigning ||
+                                    typeof totalSubmission !== "number" ||
+                                    !Number.isInteger(totalSubmission) ||
+                                    totalSubmission < 0
+                                }
+                                className="flex items-center gap-2"
+                            >
+                                <FiShuffle size={15} />
+                                Chia đều bài nộp
+                            </Button>
+                        )}
                     </div>
 
                     <div className="max-h-56 space-y-2 overflow-y-auto">

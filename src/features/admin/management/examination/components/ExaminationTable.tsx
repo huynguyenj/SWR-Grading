@@ -75,7 +75,7 @@ export default function ExaminationTable({
               <th className="px-4 py-3 font-medium text-text-secondary">
                 Trạng thái
               </th>
-              <th className="px-4 py-3 font-medium text-text-secondary text-right">
+              <th className="px-4 py-3 font-medium text-text-secondary text-center">
                 Thao tác
               </th>
             </tr>
@@ -157,8 +157,9 @@ export default function ExaminationTable({
                     <Button
                       onClick={() => onDelete(session)}
                       variant="danger"
-                      className="px-1.5 py-1 w-fit"
+                      className="rounded-md p-1.5 text-text-on-brand hover:bg-bg-muted hover:text-text-primary transition-colors"
                       aria-label="Xóa"
+                      
                     >
                       <FiTrash className="h-4 w-4" />
                     </Button>

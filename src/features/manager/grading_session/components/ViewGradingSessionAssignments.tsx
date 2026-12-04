@@ -1,4 +1,3 @@
-
 import { useMemo, useState } from 'react'
 import {
   FiBookOpen,
@@ -13,6 +12,7 @@ import {
 
 import useGetAssignmentGradingSession from '../hooks/useGetAssignmentGradingSession'
 import AssignmentRow from './AssignmentRow'
+
 import Input from '@/components/ui/input'
 import Button from '@/components/ui/button'
 
@@ -38,7 +38,10 @@ function InfoItem({
       </div>
 
       <div className="min-w-0">
-        <p className="text-xs text-text-muted">{label}</p>
+        <p className="text-xs text-text-muted">
+          {label}
+        </p>
+
         <p className="mt-1 wrap-break-word text-sm font-semibold text-text-primary">
           {value}
         </p>
@@ -47,13 +50,16 @@ function InfoItem({
   )
 }
 
-
 export default function ViewGradingSessionAssignments({
   open,
   onClose,
   gradingSessionId,
 }: ViewGradingSessionAssignmentsProps) {
-  const { assignmentList, loading, onRefresh } = useGetAssignmentGradingSession({
+  const {
+    assignmentList,
+    loading,
+    onRefresh,
+  } = useGetAssignmentGradingSession({
     gradingSessionId,
   })
 
@@ -86,7 +92,6 @@ export default function ViewGradingSessionAssignments({
     })
   }, [assignmentList, searchName])
 
-
   if (!open) return null
 
   return (
@@ -104,6 +109,7 @@ export default function ViewGradingSessionAssignments({
             <h2 className="text-lg font-semibold text-text-primary">
               Danh sách phân công
             </h2>
+
             <p className="mt-1 text-sm text-text-secondary">
               Thông tin giảng viên và sinh viên được phân công chấm bài
             </p>
@@ -156,9 +162,11 @@ export default function ViewGradingSessionAssignments({
           <div className="mb-6 flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-2 rounded-lg bg-bg-muted px-4 py-2.5">
               <FiFileText className="text-text-secondary" />
+
               <span className="text-sm text-text-secondary">
                 Số câu hỏi:
               </span>
+
               <span className="text-sm font-semibold text-text-primary">
                 {paperSet?.totalQuestions ?? 0}
               </span>
@@ -166,9 +174,11 @@ export default function ViewGradingSessionAssignments({
 
             <div className="flex items-center gap-2 rounded-lg bg-bg-muted px-4 py-2.5">
               <FiUsers className="text-text-secondary" />
+
               <span className="text-sm text-text-secondary">
                 Tổng phân công:
               </span>
+
               <span className="text-sm font-semibold text-text-primary">
                 {assignmentList?.length ?? 0}
               </span>
@@ -176,7 +186,7 @@ export default function ViewGradingSessionAssignments({
           </div>
 
           {/* Search */}
-          <div className="relative w-full sm:max-w-sm my-2">
+          <div className="relative my-2 w-full sm:max-w-sm">
             <FiSearch
               size={17}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
@@ -185,7 +195,7 @@ export default function ViewGradingSessionAssignments({
             <Input
               type="text"
               value={searchName}
-              size='basic'
+              size="basic"
               onChange={(event) => setSearchName(event.target.value)}
               placeholder="Tìm theo tên giảng viên hoặc sinh viên..."
             />
@@ -214,6 +224,7 @@ export default function ViewGradingSessionAssignments({
                   <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-text-secondary">
                     Sinh viên
                   </th>
+
                   <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-text-secondary">
                     Đề thi
                   </th>
@@ -229,6 +240,7 @@ export default function ViewGradingSessionAssignments({
                   <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-text-secondary">
                     Cập nhật gần nhất
                   </th>
+
                   <th className="px-2 py-3 text-xs font-semibold uppercase tracking-wide text-text-secondary">
                     Thao tác
                   </th>
@@ -239,11 +251,14 @@ export default function ViewGradingSessionAssignments({
                 {loading ? (
                   <tr>
                     <td
-                      colSpan={5}
+                      colSpan={7}
                       className="px-5 py-12 text-center text-sm text-text-muted"
                     >
                       <div className="flex items-center justify-center gap-2">
-                        <FiClock className="animate-spin" size={17} />
+                        <FiClock
+                          className="animate-spin"
+                          size={17}
+                        />
                         Đang tải danh sách phân công...
                       </div>
                     </td>
@@ -259,7 +274,7 @@ export default function ViewGradingSessionAssignments({
                 ) : (
                   <tr>
                     <td
-                      colSpan={5}
+                      colSpan={7}
                       className="px-5 py-12 text-center"
                     >
                       <FiUsers
@@ -305,7 +320,7 @@ export default function ViewGradingSessionAssignments({
           <Button
             type="button"
             onClick={onClose}
-            variant='basic'
+            variant="basic"
           >
             Đóng
           </Button>
