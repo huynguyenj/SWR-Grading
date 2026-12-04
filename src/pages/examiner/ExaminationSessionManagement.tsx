@@ -88,6 +88,7 @@ const ExaminationSessionManagement = () => {
 
       {/* Session table */}
       <ExaminationSessionTable
+        onRefresh={refresh}
         sessions={sessions}
         loading={loading}
         onViewDetail={handleViewDetail}

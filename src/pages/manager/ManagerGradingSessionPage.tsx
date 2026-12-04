@@ -72,6 +72,7 @@ export default function ManagerGradingSessionPage() {
         loading={loading}
         onViewAssignment={handleOpenViewAssignment}
         onAssign={handleOpenAssign}
+        onRefresh={refresh}
       />
 
       {/* Pagination */}

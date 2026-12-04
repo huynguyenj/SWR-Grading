@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { FiCalendar, FiEye, FiFileText } from 'react-icons/fi'
 
+import { useState } from 'react'
+import { FiCalendar, FiFileText } from 'react-icons/fi'
 import Modal from '@/components/ui/modal'
 import Button from '@/components/ui/button'
 import { formatDate } from '@/utils/format'
@@ -15,11 +15,14 @@ import {
 import useGetExaminationDetail from '../hooks/useGetExaminationDetail'
 
 import ExaminationPaperSetCard from '@/features/examiner/management/examination/components/ExaminationPaperSetCard'
+import ConfirmDeletePaperSetModal from '@/features/lecturer/examination_materials/components/ConfirmDeletePaperSetModal'
+
 import { useAuthStore } from '@/features/authentication/store/auth-store'
+
 import useGetPaperSetQuestions from '@/features/lecturer/examination_materials/hooks/useGetPaperSetQuestions'
 import ViewPaperSetQuestionsModal from '@/features/lecturer/examination_materials/components/ViewPaperSetQuestionsModal'
-import type { PaperSetType } from '@/features/lecturer/examination_materials/types/exam_material.type'
 
+import type { PaperSetType } from '@/features/lecturer/examination_materials/types/exam_material.type'
 
 interface ViewExamSessionModalProps {
   session: ExaminationType | null
@@ -32,7 +35,9 @@ export default function ViewExamSessionModal({
 }: ViewExamSessionModalProps) {
   const userId = useAuthStore((state) => state.userId)
 
-  const { examinationDetail, loading } = useGetExaminationDetail({
+  // Refresh Examination Detail sau khi xóa Paper Set
+
+  const { examinationDetail, loading, refresh } = useGetExaminationDetail({
     examinationId: session?.examinationId ?? '',
   })
 
@@ -53,7 +58,11 @@ export default function ViewExamSessionModal({
   const [selectedPaperSetCode, setSelectedPaperSetCode] =
     useState<string | undefined>()
 
-  // Mở modal câu hỏi
+  // Paper Set đang được xác nhận xóa
+  const [selectedDeletePaperSet, setSelectedDeletePaperSet] =
+    useState<PaperSetType | null>(null)
+
+  // Mở modal xem câu hỏi
   const handleViewQuestions = async (
     paperSet: PaperSetType,
     paperSetCode: string,
@@ -64,19 +73,26 @@ export default function ViewExamSessionModal({
     await fetchQuestions(paperSet.paperSetId)
   }
 
-  // Đóng modal câu hỏi
+  // Đóng modal xem câu hỏi
   const handleCloseQuestionsModal = () => {
     setSelectedPaperSet(null)
     setSelectedPaperSetCode(undefined)
     clearQuestions()
   }
 
+  // Đóng modal xác nhận xóa
+  const handleCloseDeleteModal = () => {
+    setSelectedDeletePaperSet(null)
+  }
+
+
   // Đóng modal chi tiết Examination
   const handleClose = () => {
     handleCloseQuestionsModal()
+    handleCloseDeleteModal()
     onClose()
   }
-  
+
   return (
     <>
       <Modal
@@ -99,7 +115,7 @@ export default function ViewExamSessionModal({
             {/* Nội dung chi tiết */}
             {detail && (
               <>
-                {/* ===== Thông tin chung ===== */}
+                {/* Thông tin chung */}
                 <section className="space-y-3">
                   <h3 className="text-sm font-semibold text-text-primary">
                     Thông tin chung
@@ -120,24 +136,10 @@ export default function ViewExamSessionModal({
                         {detail.name}
                       </p>
                     </div>
-
-                    {/* <div>
-                      <p className="text-xs text-text-muted">Mã đợt thi</p>
-                      <p className="mt-1 text-sm text-text-secondary">
-                        {detail.examinationCode || '—'}
-                      </p>
-                    </div> */}
-
-                    {/* <div>
-                      <p className="text-xs text-text-muted">Mã học kỳ</p>
-                      <p className="mt-1 text-sm text-text-secondary">
-                        {detail.semesterId}
-                      </p>
-                    </div> */}
                   </div>
                 </section>
 
-                {/* ===== Thời gian tổ chức ===== */}
+                {/* Thời gian tổ chức */}
                 <section className="space-y-3">
                   <h3 className="text-sm font-semibold text-text-primary">
                     Thời gian tổ chức
@@ -148,7 +150,9 @@ export default function ViewExamSessionModal({
                       <FiCalendar className="h-4 w-4 shrink-0 text-text-muted" />
 
                       <div>
-                        <p className="text-xs text-text-muted">Ngày bắt đầu</p>
+                        <p className="text-xs text-text-muted">
+                          Ngày bắt đầu
+                        </p>
                         <p className="text-sm font-medium text-text-primary">
                           {formatDate(detail.startDate)}
                         </p>
@@ -172,7 +176,7 @@ export default function ViewExamSessionModal({
                   </div>
                 </section>
 
-                {/* ===== Danh sách bộ đề thi ===== */}
+                {/* Danh sách bộ đề thi */}
                 <section className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="text-sm font-semibold text-text-primary">
@@ -186,34 +190,26 @@ export default function ViewExamSessionModal({
 
                   {detail.paperSets && detail.paperSets.length > 0 ? (
                     <div className="space-y-4">
-                      {detail.paperSets.map((paperSet) => (
-                        <div
-                          key={paperSet.paperSetId}
-                          className="space-y-2"
-                        >
-                          {/* Paper Set Card */}
-                          <ExaminationPaperSetCard paperSet={paperSet} />
+                      {detail.paperSets.map((paperSet) => {
+                        const isOwner =
+                          !!userId && paperSet.createById === userId
 
-                          {/* Chỉ người tạo Paper Set mới xem được câu hỏi */}
-                          {paperSet.createById === userId && (
-                            <div className="flex justify-end">
-                              <Button
-                                type="button"
-                                variant="basic"
-                                onClick={() =>
-                                  handleViewQuestions(
-                                    paperSet,
-                                    paperSet.paperSetCode,
-                                  )
-                                }
-                              >
-                                <FiEye size={16} />
-                                Xem câu hỏi
-                              </Button>
-                            </div>
-                          )}
-                        </div>
-                      ))}
+                        return (
+                          <div
+                            key={paperSet.paperSetId}
+                            className="space-y-2"
+                          >
+                            <ExaminationPaperSetCard
+                              paperSet={paperSet}
+                              canDelete={isOwner}
+                              onDelete={setSelectedDeletePaperSet}
+                              isOwner={isOwner}
+                              onViewQuestion={handleViewQuestions}
+                            />
+
+                          </div>
+                        )
+                      })}
                     </div>
                   ) : (
                     <div className="rounded-lg border border-dashed border-border-strong py-10 text-center">
@@ -230,7 +226,7 @@ export default function ViewExamSessionModal({
                   )}
                 </section>
 
-                {/* ===== Ghi chú ===== */}
+                {/* Ghi chú */}
                 <section className="space-y-3">
                   <h3 className="text-sm font-semibold text-text-primary">
                     Ghi chú
@@ -258,7 +254,7 @@ export default function ViewExamSessionModal({
               </div>
             )}
 
-            {/* ===== Footer ===== */}
+            {/* Footer */}
             <div className="flex justify-end border-t border-border-default pt-4">
               <Button variant="basic" onClick={handleClose}>
                 Đóng
@@ -267,6 +263,13 @@ export default function ViewExamSessionModal({
           </div>
         )}
       </Modal>
+
+      {/* Modal xác nhận xóa Paper Set */}
+      <ConfirmDeletePaperSetModal
+        paperSet={selectedDeletePaperSet}
+        onClose={handleCloseDeleteModal}
+        onRefresh={refresh}
+      />
 
       {/* Modal xem câu hỏi Paper Set */}
       <ViewPaperSetQuestionsModal

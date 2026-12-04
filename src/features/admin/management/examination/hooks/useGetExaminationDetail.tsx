@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 export default function useGetExaminationDetail({ examinationId }: { examinationId: string }) {
   const { execute, loading } = useApiCall<ExaminationDetailType>()
   const [examinationDetail, setExaminationDetail] = useState<ExaminationDetailType>()
+  const [refreshKey, setRefreshKey] = useState(0)
   useEffect(() => {
       const getExaminationDetail = async () => {
             const response = await execute({
@@ -15,6 +16,9 @@ export default function useGetExaminationDetail({ examinationId }: { examination
             setExaminationDetail(response.data)
       }
       getExaminationDetail()
-  }, [examinationId])
-  return { examinationDetail, loading }
+  }, [examinationId, refreshKey])
+  const refresh = () => {
+      setRefreshKey((prev) => prev + 1)
+  }
+  return { examinationDetail, loading, refresh }
 }
