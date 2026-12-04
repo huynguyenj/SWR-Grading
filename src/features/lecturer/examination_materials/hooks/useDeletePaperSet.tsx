@@ -11,11 +11,13 @@ export default function useDeletePaperSet({ onRefresh, selectedPaperSetId }: { o
               type: 'private',
         })
         if (response.error) {
-            toast.error(response.error.message)
-            return
+        toast.error(response.error.message)
+        return false
         }
+
         onRefresh()
-        toast.success('Xóa học kì thành công')
+        toast.success('Xóa bộ đề thành công')
+        return true
     }
     return { onDelete, loading }
 }
