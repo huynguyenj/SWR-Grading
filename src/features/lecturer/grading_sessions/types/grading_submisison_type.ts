@@ -1,4 +1,4 @@
-export type EvaluationType = 0 | 1
+export type EvaluationType = 0 | 1 | 2
 export interface GradingCriteriaType {
     criteria: string
     point: number

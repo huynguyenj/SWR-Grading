@@ -5,14 +5,15 @@ import { FiChevronDown, FiChevronUp, FiClock, FiMessageSquare, FiEdit2, FiSave, 
 import Button from "@/components/ui/button"
 import Input from "@/components/ui/input"
 import TextArea from "@/components/ui/textarea"
-import useUpdateGradingDetail from "../../../lecturer/grading_sessions/hooks/useUpdateGradingDetail"
+import useUpdateGradingDetail from "../hooks/useUpdateGradingDetail"
 import { formatDate } from "@/utils/format"
-import { getStatusClass, getStatusLabel } from "../const/grading_status"
+import { getStatusClass, getStatusLabel } from "../../../manager/grading_session/const/grading_status"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
 
 interface MonitorGradingHistoryCardProps {
     history: GradingHistoryType
     onRefresh?: () => void
+    isOfficialExist: boolean
 }
 
 interface EditGradingDetailType {
@@ -23,6 +24,7 @@ interface EditGradingDetailType {
 export default function MonitorGradingHistoryCard({
     history,
     onRefresh,
+    isOfficialExist
 }: MonitorGradingHistoryCardProps) {
     const [expanded, setExpanded] = useState(true)
     const [isEditing, setIsEditing] = useState(false)
@@ -165,7 +167,7 @@ export default function MonitorGradingHistoryCard({
         editingDetails.includes(detailId)
 
     return (
-        <div className="overflow-hidden rounded-xl border border-border-default bg-bg-primary">
+        <div className={`overflow-hidden rounded-xl border ${history.evaluationType == 2 ? 'border-accent-strong': 'border-border-default' } bg-bg-primary `}>
             {/* Header */}
             <div className="flex items-start justify-between gap-3 p-4">
                 {/* Toggle expand/collapse */}
@@ -219,35 +221,36 @@ export default function MonitorGradingHistoryCard({
                 </button>
 
                 {/* Edit actions - only the owner can edit */}
-                {canEditHistory && (
-                    <div className="flex shrink-0 justify-end">
-                        {isEditing && editingDetails.length > 0 ? (
-                            <Button
-                                variant="basic"
-                                onClick={handleFinishEditing}
-                                disabled={savingDetails.length > 0}
-                            >
-                                <FiX size={16} />
-                                Chỉnh sửa xong
-                            </Button>
-                        ) : !isEditing ? (
-                            <Button
-                                variant="basic"
-                                onClick={handleEdit}
-                            >
-                                <FiEdit2 size={16} />
-                                Sửa
-                            </Button>
-                        ) : (
-                            <Button
-                                variant="basic"
-                                onClick={handleFinishEditing}
-                            >
-                                Xong
-                            </Button>
-                        )}
-                    </div>
-                )}
+                { !isOfficialExist &&
+                    canEditHistory && (
+                        <div className="flex shrink-0 justify-end">
+                            {isEditing && editingDetails.length > 0 ? (
+                                <Button
+                                    variant="basic"
+                                    onClick={handleFinishEditing}
+                                    disabled={savingDetails.length > 0}
+                                >
+                                    <FiX size={16} />
+                                    Chỉnh sửa xong
+                                </Button>
+                            ) : !isEditing ? (
+                                <Button
+                                    variant="basic"
+                                    onClick={handleEdit}
+                                >
+                                    <FiEdit2 size={16} />
+                                    Sửa
+                                </Button>
+                            ) : (
+                                <Button
+                                    variant="basic"
+                                    onClick={handleFinishEditing}
+                                >
+                                    Xong
+                                </Button>
+                            )}
+                        </div>
+                    )}
             </div>
 
             {/* Content */}
@@ -298,7 +301,7 @@ export default function MonitorGradingHistoryCard({
                                         className="space-y-3 rounded-lg border border-border-default p-3"
                                     >
                                         {/* Question header */}
-                                        <div className="flex items-start justify-between gap-3">
+                                        <div className=" items-start justify-between gap-3">
                                             <div className="flex min-w-0 items-start gap-2">
                                                 <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-bg-muted text-xs font-semibold text-text-secondary">
                                                     {index + 1}
@@ -314,7 +317,7 @@ export default function MonitorGradingHistoryCard({
                                                     <>
                                                         <Input
                                                             type="number"
-                                                            size="sm"
+                                                            size="basic"
                                                             min={0}
                                                             max={detail.maxScore}
                                                             step="0.01"
@@ -337,7 +340,7 @@ export default function MonitorGradingHistoryCard({
                                                                           ),
                                                                 )
                                                             }
-                                                            className="w-20 text-center font-semibold"
+                                                            className="w-20 text-center font-semibold my-2"
                                                         />
 
                                                         <span className="text-xs text-text-secondary">
