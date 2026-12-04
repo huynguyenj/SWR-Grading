@@ -1,5 +1,5 @@
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { useNavigate, useParams } from "react-router"
 import {
     FiArrowLeft,
@@ -15,14 +15,14 @@ import useGetSubmissionGrading from "@/features/lecturer/grading_sessions/hooks/
 import useReviewSubmission from "@/features/lecturer/grading_sessions/hooks/useReviewSubmision"
 
 import { AnswerGradingCard } from "@/features/manager/grading_session/components/AnswerGradingCard"
-import { HistoryGradingCard } from "@/features/manager/grading_session/components/GradingHistoryCard"
-import MonitorGradingHistoryCard from "@/features/manager/grading_session/components/MonitorGradingHistoryCard"
+import { HistoryGradingCard } from "@/features/lecturer/grading_sessions/components/GradingHistoryCard"
+import MonitorGradingHistoryCard from "@/features/lecturer/grading_sessions/components/MonitorGradingHistoryCard"
 
 
 import type { GradingHistoryType } from "@/features/lecturer/grading_sessions/types/grading_submisison_type"
 
 import useUpdateGradingHistoryStatus from "@/features/manager/grading_session/hooks/useUpdateGradingHistoryStatus"
-import ManualGradingModal from "@/features/manager/grading_session/components/ManualGradingModal"
+import ManualGradingModal from "@/features/lecturer/grading_sessions/components/ManualGradingModal"
 
 export default function MonitorSubmissionGradingPage() {
     const { submissionId } = useParams<{ submissionId: string }>()
@@ -82,12 +82,12 @@ export default function MonitorSubmissionGradingPage() {
                 {isOfficial ? (
                     <div className="flex items-center gap-2 text-sm font-semibold text-emerald-600">
                         <FiCheckCircle size={17} />
-                        Bản chấm chính thức (Official)
+                        Bản đã nộp (Official)
                     </div>
                 ) : (
                     <div className="flex items-center gap-2 text-sm text-text-muted">
                         <FiAward size={17} />
-                        Chưa được chọn làm bản chính thức
+                        Chưa nộp điểm
                     </div>
                 )}
 
@@ -106,7 +106,7 @@ export default function MonitorSubmissionGradingPage() {
                         ) : (
                             <>
                                 <FiCheckCircle size={15} />
-                                Đặt làm bản chính thức
+                                Nộp điểm
                             </>
                         )}
                     </button>
@@ -114,6 +114,10 @@ export default function MonitorSubmissionGradingPage() {
             </div>
         )
     }
+    const handleCheckOfficial = useMemo(() => {
+        const isOfficialExisted = histories.find((h) => h.status == 1)
+        return isOfficialExisted ? true : false
+    }, [histories])
 
     return (
         <div className="space-y-5">
@@ -208,7 +212,7 @@ export default function MonitorSubmissionGradingPage() {
                                 <section className="min-w-0 space-y-3">
                                     <div className="flex items-center justify-between">
                                         <h3 className="text-sm font-bold text-purple-700">
-                                            AI Grading
+                                            Điểm của AI
                                         </h3>
 
                                         <span className="rounded-full bg-purple-100 px-2.5 py-1 text-xs font-semibold text-purple-700">
@@ -255,7 +259,7 @@ export default function MonitorSubmissionGradingPage() {
 
                                     {lecturerHistories.length === 0 ? (
                                         <div className="rounded-lg border border-dashed border-border-default bg-bg-primary p-5 text-center text-sm text-text-muted">
-                                            Chưa có lịch sử Lecturer.
+                                            Chưa có lịch sử chấm của giám khảo.
                                         </div>
                                     ) : (
                                         <div className="max-h-[calc(100vh-220px)] space-y-4 overflow-y-auto pr-1">
@@ -268,6 +272,7 @@ export default function MonitorSubmissionGradingPage() {
 
                                                     <MonitorGradingHistoryCard
                                                         history={history}
+                                                        isOfficialExist={handleCheckOfficial}
                                                     />
                                                 </div>
                                             ))}

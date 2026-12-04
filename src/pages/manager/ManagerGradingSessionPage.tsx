@@ -5,6 +5,7 @@ import ViewGradingSessionAssignments from '@/features/manager/grading_session/co
 
 import { useState } from 'react'
 import AssignGradingModal from '@/features/manager/grading_session/components/AssignGradingModal'
+import type { GradingSessionType } from '@/features/manager/grading_session/types/grading_session_type'
 
 export default function ManagerGradingSessionPage() {
   const {
@@ -27,7 +28,7 @@ export default function ManagerGradingSessionPage() {
   const [
     assignGradingSessionSelected,
     setAssignGradingSessionSelected
-  ] = useState<string>('')
+  ] = useState<GradingSessionType | null>()
   // Open assignment modal
   const handleOpenViewAssignment = (gradingSessionId: string) => {
     setViewAssignmentGradingSessionSelected(gradingSessionId)
@@ -41,15 +42,15 @@ export default function ManagerGradingSessionPage() {
   }
 
     // Open assign modal
-  const handleOpenAssign = (gradingSessionId: string) => {
-    setAssignGradingSessionSelected(gradingSessionId)
+  const handleOpenAssign = (gradingSession: GradingSessionType) => {
+    setAssignGradingSessionSelected(gradingSession)
     setAssignModalOpen(true)
   }
 
   // Close assignment modal
   const handleCloseAssign = () => {
     setAssignModalOpen(false)
-    setAssignGradingSessionSelected('')
+    setAssignGradingSessionSelected(null)
   }
 
   return (
@@ -95,12 +96,15 @@ export default function ManagerGradingSessionPage() {
           onClose={handleCloseViewAssignment}
         />
     {/* Assign modal */}
+      {assignGradingSessionSelected &&
         <AssignGradingModal
-          gradingSessionId={assignGradingSessionSelected}
+          gradingSessionId={assignGradingSessionSelected?.gradingSessionId}
           isOpen={assignModalOpen}
           onClose={handleCloseAssign}
           onRefresh={refresh}
+          totalSubmission={assignGradingSessionSelected?.numberSubmissions}
         />
+      }
     </div>
   )
 }
