@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react"
 import { FiUserPlus, FiPlus, FiTrash2, FiSearch } from "react-icons/fi"
-
 import Modal from "@/components/ui/modal"
 import Button from "@/components/ui/button"
 import Input from "@/components/ui/input"
@@ -14,6 +13,7 @@ interface AssignGradingModalProps {
     isOpen: boolean
     onClose: () => void
     onRefresh: () => void
+    totalSubmission?: number
 }
 
 export default function AssignGradingModal({
@@ -21,14 +21,11 @@ export default function AssignGradingModal({
     isOpen,
     onClose,
     onRefresh,
+    totalSubmission
 }: AssignGradingModalProps) {
     const [selectedStaffId, setSelectedStaffId] = useState("")
-
     // Cache monitor information across pages and searches
-    const [selectedMonitorMap, setSelectedMonitorMap] = useState<
-        Record<string, ManagerAvailableMonitor>
-    >({})
-
+    const [selectedMonitorMap, setSelectedMonitorMap] = useState<Record<string, ManagerAvailableMonitor>>({})
     const {
         handleSubmit,
         errors,
@@ -41,7 +38,6 @@ export default function AssignGradingModal({
         onSubmit,
         reset,
     } = useAssignGraders({ gradingSessionId, onRefresh })
-
     // Get available manager monitors
     const {
         managerMonitorDataList,
@@ -168,7 +164,9 @@ export default function AssignGradingModal({
                     Chọn giảng viên và thiết lập số lượng bài nộp
                     cần chấm cho từng giảng viên.
                 </p>
-
+                <p className="text-sm text-text-secondary">
+                    Tổng số bài cần chấm: <span className="font-bold">{totalSubmission}</span>.
+                </p>
                 {/* Monitor selection */}
                 <div>
                     <label

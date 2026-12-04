@@ -3,7 +3,6 @@ import {
   FiCalendar,
   FiFileText,
   FiMessageSquare,
-  FiLayers,
 } from 'react-icons/fi'
 
 import Modal from '@/components/ui/modal'
@@ -98,7 +97,7 @@ export default function ViewGradingHistoryModal({
 
           {/* ===== Grading histories ===== */}
           <section className="space-y-3">
-            <div className="flex items-center justify-between gap-2">
+            {/* <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-text-primary">
                 Các lần chấm
               </h3>
@@ -106,11 +105,11 @@ export default function ViewGradingHistoryModal({
               <span className="rounded-full bg-brand-orange/10 px-2.5 py-1 text-xs font-semibold text-brand-orange">
                 {histories.length} lần chấm
               </span>
-            </div>
+            </div> */}
 
             {histories.length > 0 ? (
               <div className="space-y-4">
-                {histories.map((history, index) => (
+                {histories.map((history) => (
                   <div
                     key={history.historyId}
                     className="rounded-lg border border-border-default bg-bg-primary p-4 space-y-4"
@@ -119,9 +118,9 @@ export default function ViewGradingHistoryModal({
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-md bg-bg-muted px-2 py-1 text-xs font-semibold text-text-secondary">
+                          {/* <span className="rounded-md bg-bg-muted px-2 py-1 text-xs font-semibold text-text-secondary">
                             Lần chấm {index + 1}
-                          </span>
+                          </span> */}
 
                           <span
                             className={`rounded-full px-2.5 py-1 text-xs font-medium ${
@@ -134,9 +133,9 @@ export default function ViewGradingHistoryModal({
                           </span>
                         </div>
 
-                        <h4 className="mt-2 font-semibold text-text-primary">
+                        {/* <h4 className="mt-2 font-semibold text-text-primary">
                           {history.evaluationTypeName || 'Đánh giá'}
-                        </h4>
+                        </h4> */}
                       </div>
 
                       <div className="shrink-0 rounded-lg bg-brand-orange/10 px-4 py-3 text-center">
@@ -152,7 +151,7 @@ export default function ViewGradingHistoryModal({
 
                     {/* History metadata */}
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <div className="flex items-start gap-2">
+                      {/* <div className="flex items-start gap-2">
                         <FiLayers className="mt-0.5 h-4 w-4 shrink-0 text-text-muted" />
 
                         <div>
@@ -164,7 +163,7 @@ export default function ViewGradingHistoryModal({
                             Vòng {history.gradingRound}
                           </p>
                         </div>
-                      </div>
+                      </div> */}
 
                       <div className="flex items-start gap-2">
                         <FiCalendar className="mt-0.5 h-4 w-4 shrink-0 text-text-muted" />

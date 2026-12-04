@@ -16,7 +16,7 @@ interface GradingSessionTableProps {
   sessions?: GradingSessionType[]
   loading?: boolean
   onViewAssignment: (gradingSessionId: string) => void
-  onAssign: (gradingSessionId: string) => void
+  onAssign: (gradingSession: GradingSessionType) => void
 }
 
 function formatDeadline(deadline?: string): string {
@@ -70,7 +70,7 @@ export default function GradingSessionTable({
             </th>
 
             <th className="px-4 py-3 font-medium text-text-secondary">
-              Bài nộp
+              Tổng bài cần chấm
             </th>
 
             <th className="px-4 py-3 font-medium text-text-secondary">
@@ -139,7 +139,7 @@ export default function GradingSessionTable({
                   </span>
 
                   <span className="text-xs text-text-muted">
-                    bài nộp
+                    bài
                   </span>
                 </div>
               </td>
@@ -171,20 +171,20 @@ export default function GradingSessionTable({
               </td>
             {/* Thao tác */}
               <td className="px-4 py-3">
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
                   <Button
                         onClick={() => onViewAssignment(session.gradingSessionId)}
                         variant='basic'
 
                   >
-                        <FaEye className='w-4 h-4'/>
+                        <FaEye className='size-4'/>
                   </Button>
                   <Button
                         variant='basic'
-                        onClick={() => onAssign(session.gradingSessionId)}
+                        onClick={() => onAssign(session)}
 
                   >
-                        <FaTasks className='w-4 h-4'/>
+                        <FaTasks className='size-4'/>
                   </Button>
                 </div>
               </td>
