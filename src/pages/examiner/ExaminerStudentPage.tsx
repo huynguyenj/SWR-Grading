@@ -1,4 +1,3 @@
-
 import { useMemo, useState } from 'react'
 import { FiUsers } from 'react-icons/fi'
 import Pagination from '@/components/ui/pagination'
@@ -6,8 +5,7 @@ import useGetExaminerStudents from '@/features/examiner/management/student/hooks
 import ExaminerStudentTable from '@/features/examiner/management/student/components/ExaminerStudentTable'
 import ExaminerStudentsToolbar from '@/features/examiner/management/student/components/ExaminerStudentToolbar'
 import UploadStudentInformationFileModal from '@/features/examiner/management/student/components/UploadStudentInformationFileModal'
-import SemesterSelect from '@/features/admin/management/semester/components/SemesterSelect'
-import ExaminationSelect from '@/features/manager/dashboard/components/ExaminationSelect'
+import SemesterExaminationSelect from '@/features/manager/submissions/components/SemesterExaminationSelect'
 
 export default function ExaminerStudentPage() {
   const {
@@ -81,16 +79,14 @@ export default function ExaminerStudentPage() {
             Quản lý danh sách và trạng thái tài khoản sinh viên trong hệ thống.
           </p>
         </div>
-          <div className='flex gap-2 justify-end'>
-            <SemesterSelect
-              value={semesterId}
-              onChange={handleSemesterChange}
-            />
-            <ExaminationSelect
-              value={examinationId}
-              onChange={handleExaminationChange}
-            />
-          </div>
+        <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+          <SemesterExaminationSelect
+            semesterId={semesterId}
+            examinationId={examinationId}
+            onSemesterChange={handleSemesterChange}
+            onExaminationChange={handleExaminationChange}
+          />
+      </div>
       </div>
 
       {/* Statistics */}

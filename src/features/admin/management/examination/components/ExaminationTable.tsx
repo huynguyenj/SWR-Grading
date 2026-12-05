@@ -18,6 +18,7 @@ import ExamSessionStatusBadge from './ExaminationBadge'
 import Button from '@/components/ui/button'
 import ExaminationSessionsModal from '@/features/examiner/management/examination/components/ExaminationSessionsModal'
 import CreateExaminationSessionModal from '@/features/examiner/management/examination/components/CreateExaminationSessionModal'
+import Loading_Circle from '@/components/ui/loading_circle'
 
 interface ExamSessionsTableProps {
   sessions: ExaminationType[]
@@ -26,22 +27,27 @@ interface ExamSessionsTableProps {
   onEdit: (exam: ExaminationType) => void
   onDelete: (exam: ExaminationType) => void
   onRefresh?: () => void
+  loading?: boolean
 }
 
 export default function ExaminationTable({
   sessions,
   semesters,
+  loading,
   onDelete,
   onEdit,
   onView,
   onRefresh
 }: ExamSessionsTableProps) {
-  const [selectedExamination, setSelectedExamination] =
-    useState<ExaminationType | null>(null)
-  const [creatingExamination, setCreatingExamination] =
-  useState<ExaminationType | null>(null)
+  const [selectedExamination, setSelectedExamination] = useState<ExaminationType | null>(null)
+  const [creatingExamination, setCreatingExamination] = useState<ExaminationType | null>(null)
+
   function semesterName(id: string) {
     return semesters.find((s) => s.semesterId === id)?.name ?? '—'
+  }
+  
+  if (loading) {
+    return <Loading_Circle/>
   }
 
   if (sessions.length === 0) {
