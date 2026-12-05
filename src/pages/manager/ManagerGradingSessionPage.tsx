@@ -104,6 +104,7 @@ export default function ManagerGradingSessionPage() {
           onClose={handleCloseAssign}
           onRefresh={refresh}
           totalSubmission={assignGradingSessionSelected?.numberSubmissions}
+          unassignSubmission={assignGradingSessionSelected.unassignedSubmissions}
         />
       }
     </div>

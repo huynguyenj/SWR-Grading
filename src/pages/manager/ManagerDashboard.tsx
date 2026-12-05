@@ -5,13 +5,12 @@ import {
   FiFileText,
   FiRefreshCw,
 } from 'react-icons/fi'
-import SemesterSelect from '@/features/admin/management/semester/components/SemesterSelect'
 import useGetManagerScoreDistribution from '@/features/manager/dashboard/hooks/useGetScoreDistributedManager'
 import useGetManagerAiHumanStatistics from '@/features/manager/dashboard/hooks/useGetManagerAiHumanStatistics'
-import ExaminationSelect from '@/features/manager/dashboard/components/ExaminationSelect'
 import ManagerScoreDistributionSummary from '@/features/manager/dashboard/components/ManagerScoreDistributionSummary'
 import ManagerScoreDistributionChart from '@/features/manager/dashboard/components/ManagerScoreDistributionChart'
 import ManagerAiHumanStatisticsSection from '@/features/manager/dashboard/components/ManagerAiHumanStatisticsSection'
+import SemesterExaminationSelect from '@/features/manager/submissions/components/SemesterExaminationSelect'
 
 export default function ManagerDashboard() {
   const [semesterId, setSemesterId] = useState('all')
@@ -42,9 +41,11 @@ export default function ManagerDashboard() {
   const handleSemesterChange = (newSemesterId: string) => {
     setSemesterId(newSemesterId)
     // Reset examination when semester changes
-    setExaminationId('')
   }
-
+  const handleExaminationChange = (newExaminationId: string) => {
+    setExaminationId(newExaminationId)
+    // Reset examination when semester changes
+  }
   const handleRefreshAll = () => {
     refreshScoreDistribution()
     refreshStatistics()
@@ -72,17 +73,14 @@ export default function ManagerDashboard() {
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-          {/* Semester filter */}
-          <SemesterSelect
-            value={semesterId}
-            onChange={handleSemesterChange}
-          />
-
-          {/* Examination filter */}
-          <ExaminationSelect
-            value={examinationId}
-            onChange={setExaminationId}
-          />
+          <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+            <SemesterExaminationSelect
+              semesterId={semesterId}
+              examinationId={examinationId}
+              onSemesterChange={handleSemesterChange}
+              onExaminationChange={handleExaminationChange}
+            />
+          </div>
 
           {/* Refresh */}
           <button

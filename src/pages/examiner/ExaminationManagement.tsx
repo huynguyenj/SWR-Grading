@@ -100,6 +100,7 @@ export default function ExaminationManagementPage() {
               onDelete={setDeleteExamSession}
               onEdit={setEditExamSession}
               onView={setViewExamSession}
+              loading={loading}
             />
           </div>
 

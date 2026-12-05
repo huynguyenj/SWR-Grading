@@ -20,6 +20,7 @@ interface AssignGradingModalProps {
     onClose: () => void
     onRefresh: () => void
     totalSubmission?: number
+    unassignSubmission?: number
 }
 
 export default function AssignGradingModal({
@@ -28,6 +29,7 @@ export default function AssignGradingModal({
     onClose,
     onRefresh,
     totalSubmission,
+    unassignSubmission
 }: AssignGradingModalProps) {
     const [selectedStaffId, setSelectedStaffId] = useState("")
     
@@ -202,9 +204,16 @@ export default function AssignGradingModal({
                 </p>
 
                 <p className="text-sm text-text-secondary">
-                    Tổng số bài cần chấm:{" "}
+                    Tổng số bài:{" "}
                     <span className="font-bold">
                         {totalSubmission ?? 0}
+                    </span>
+                    .
+                </p>
+                <p className="text-sm text-text-secondary">
+                    Số bài chưa phân công:{" "}
+                    <span className="font-bold">
+                        {unassignSubmission ?? 0}
                     </span>
                     .
                 </p>

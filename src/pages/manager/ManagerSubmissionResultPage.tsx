@@ -1,14 +1,12 @@
 import { useState } from 'react'
 import { FiAward, FiDownload, FiRefreshCw } from 'react-icons/fi'
-
 import Pagination from '@/components/ui/pagination'
-import SemesterSelect from '@/features/admin/management/semester/components/SemesterSelect'
-import ExaminationSelect from '@/features/manager/dashboard/components/ExaminationSelect'
 import useGetOfficialSubmissions from '@/features/manager/submissions/hooks/useGetOfficialSubmissions'
 import type { OfficialSubmission } from '@/features/manager/submissions/types/official_submission'
 import OfficialSubmissionTable from '@/features/manager/submissions/components/OfficialSubmissionTable'
 import ViewOfficialSubmissionModal from '@/features/manager/submissions/components/ViewOfficialSubmissionModal'
 import { exportOfficialSubmissionsToExcel } from '@/features/manager/submissions/utils/excel_resolver'
+import SemesterExaminationSelect from '@/features/manager/submissions/components/SemesterExaminationSelect'
 
 
 export default function ManagerSubmissionResultPage() {
@@ -78,7 +76,7 @@ export default function ManagerSubmissionResultPage() {
         </div>
 
         {/* Filters */}
-        <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+        {/* <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
           <SemesterSelect
             value={semesterId}
             onChange={handleSemesterChange}
@@ -88,7 +86,16 @@ export default function ManagerSubmissionResultPage() {
             value={examinationId}
             onChange={handleExaminationChange}
           />
-        </div>
+        </div> */}
+
+        <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+          <SemesterExaminationSelect
+            semesterId={semesterId}
+            examinationId={examinationId}
+            onSemesterChange={handleSemesterChange}
+            onExaminationChange={handleExaminationChange}
+          />
+      </div>
       </div>
 
       {/* ===== Statistics ===== */}

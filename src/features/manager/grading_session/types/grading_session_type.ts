@@ -7,4 +7,5 @@ export interface GradingSessionType {
       deadline: string
       numberSubmissions: number
       type: 0 | 1
+      unassignedSubmissions: number
 }
