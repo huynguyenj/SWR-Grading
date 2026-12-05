@@ -52,7 +52,7 @@ const paperSets = examinationDetail?.paperSets ?? []
     <Modal
       open={true}
       onClose={onClose}
-      title="Tạo đợt thi"
+      title="Tạo kì thi"
       maxWidth="xl"
     >
       <form
