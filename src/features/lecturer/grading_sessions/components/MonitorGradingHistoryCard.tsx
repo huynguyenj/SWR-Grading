@@ -29,9 +29,7 @@ export default function MonitorGradingHistoryCard({
     const [expanded, setExpanded] = useState(true)
     const [isEditing, setIsEditing] = useState(false)
 
-    const [editDetails, setEditDetails] = useState<
-        Record<string, EditGradingDetailType>
-    >({})
+    const [editDetails, setEditDetails] = useState<Record<string, EditGradingDetailType>>({})
 
     const [editingDetails, setEditingDetails] = useState<string[]>([])
     const [savingDetails, setSavingDetails] = useState<string[]>([])
@@ -42,11 +40,7 @@ export default function MonitorGradingHistoryCard({
     const userName = useAuthStore((state) => state.userName)
 
     // Only the grader who owns this history can edit it
-    const canEditHistory =
-        !!userName &&
-        !!history.graderName &&
-        userName.trim().toLowerCase() ===
-            history.graderName.trim().toLowerCase()
+    const canEditHistory = !!userName && !!history.graderName && userName.trim().toLowerCase() === history.graderName.trim().toLowerCase()
 
     // Enable edit mode for all details
     const handleEdit = () => {
@@ -167,7 +161,7 @@ export default function MonitorGradingHistoryCard({
         editingDetails.includes(detailId)
 
     return (
-        <div className={`overflow-hidden rounded-xl border ${history.evaluationType == 2 ? 'border-accent-strong': 'border-border-default' } bg-bg-primary `}>
+        <div className={`overflow-hidden rounded-xl border border-border-default bg-bg-primary `}>
             {/* Header */}
             <div className="flex items-start justify-between gap-3 p-4">
                 {/* Toggle expand/collapse */}
@@ -182,9 +176,9 @@ export default function MonitorGradingHistoryCard({
                                 Bài chấm giảng viên: {history.graderName}
                             </span>
 
-                            <span className="rounded-md bg-bg-muted px-2.5 py-1 text-xs font-medium text-text-secondary">
+                            {/* <span className="rounded-md bg-bg-muted px-2.5 py-1 text-xs font-medium text-text-secondary">
                                 Lần {history.gradingRound}
-                            </span>
+                            </span> */}
 
                             <span
                                 className={`rounded-md px-2.5 py-1 text-xs font-semibold ${getStatusClass(history.status)}`}
