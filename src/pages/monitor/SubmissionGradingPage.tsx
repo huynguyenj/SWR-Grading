@@ -60,7 +60,7 @@ export default function MonitorSubmissionGradingPage() {
     )
 
     const lecturerHistories = histories.filter(
-        (history) => history.evaluationType === 1,
+        (history) => history.evaluationType !== 0,
     )
 
     // Update Official Grading History
