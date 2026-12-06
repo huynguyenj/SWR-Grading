@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import {  FiMenu, FiX, FiBell } from 'react-icons/fi'
+import {  FiMenu, FiX } from 'react-icons/fi'
 import { NavLink } from 'react-router'
 import FptLogo from '@/assets/fptulogo.jpg'
 import { studentNavItems } from './const/student.config'
@@ -46,13 +46,13 @@ export default function StudentNavbar() {
         </nav>
 
         <div className="ml-auto flex items-center gap-3">
-          <button
+          {/* <button
             className="relative text-text-secondary hover:text-text-primary"
             aria-label="Thông báo"
           >
             <FiBell className="w-5 h-5" />
             <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-brand-orange ring-2 ring-bg-primary" />
-          </button>
+          </button> */}
 
           <StudentMenu />
 

@@ -80,7 +80,7 @@ export default function AdminSidebar() {
             ].join(' ')}
           >
             <div className="w-8 h-8 rounded-full bg-brand-wine shrink-0 flex items-center justify-center text-xs font-medium text-white">
-              A
+                        {authInfo.userName?.charAt(0)}
             </div>
             {!collapsed && (
               <div className="min-w-0 flex-1">

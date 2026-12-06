@@ -13,7 +13,7 @@ interface ApplicationStatusCellProps {
     onRefresh: () => void
 }
 
-const statusOptions: ApplicationStatus[] = [0, 1, 2, 3, 4]
+const statusOptions: ApplicationStatus[] = [0, 1, 2]
 
 export default function ApplicationStatusCell({
     applicationId,

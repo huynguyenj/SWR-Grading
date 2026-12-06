@@ -1,7 +1,8 @@
 import useContextValid from '@/hooks/useValidContext'
-import { FiMenu, FiSearch, FiBell } from 'react-icons/fi'
+import { FiMenu, FiSearch } from 'react-icons/fi'
 import Input from '@/components/ui/input'
 import ManagerSidebarContext from './context/ManagerSidebarContext'
+import { useAuthStore } from '@/features/authentication/store/auth-store'
 
 interface TopbarProps {
   title?: string
@@ -9,7 +10,7 @@ interface TopbarProps {
 
 export default function ManagerTopbar({ title }: TopbarProps) {
   const { openMobile } = useContextValid(ManagerSidebarContext)
-
+  const authInfo = useAuthStore()
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center gap-4 border-b border-border-default bg-bg-primary/80 backdrop-blur px-4 sm:px-6">
       <button
@@ -30,15 +31,15 @@ export default function ManagerTopbar({ title }: TopbarProps) {
       </div>
 
       <div className="ml-auto flex items-center gap-3">
-        <button
+        {/* <button
           className="relative text-text-secondary hover:text-text-primary"
           aria-label="Thông báo"
         >
           <FiBell className="w-5 h-5" />
           <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-brand-orange ring-2 ring-bg-primary" />
-        </button>
+        </button> */}
         <div className="w-8 h-8 rounded-full bg-brand-wine flex items-center justify-center text-xs font-medium text-white cursor-pointer">
-          A
+            {authInfo.userName?.charAt(0)}
         </div>
       </div>
     </header>
