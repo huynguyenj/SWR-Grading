@@ -27,7 +27,7 @@ export default function ConfirmDeleteExaminationSessionModal({
       title="Xác nhận xóa đợt thi"
       maxWidth="md"
     >
-      <div className="space-y-4">
+      <div className="space-y-4 px-4 py-3">
         <p className="text-sm text-text-secondary">
           Bạn có chắc chắn muốn xóa đợt thi này không?
         </p>

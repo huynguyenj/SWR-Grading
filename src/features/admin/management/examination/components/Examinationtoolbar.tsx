@@ -39,7 +39,7 @@ const sortFieldLabels: Record<SortField, string> = {
   name: 'Tên đợt thi',
 }
 
-export default function ExamSessionsToolbar({
+export default function ExaminationToolbar({
   search,
   onSearchChange,
   semesterFilter,

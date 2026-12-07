@@ -1,44 +1,107 @@
-
+import { useState, type FormEvent } from 'react'
 import { FiUpload, FiX } from 'react-icons/fi'
 
 import Modal from '@/components/ui/modal'
 import Button from '@/components/ui/button'
-import useCreateExamSession, { type CreateExamSessionType } from '../hooks/useCreaetExamSession'
-import type { ExaminationType } from '@/features/admin/management/examination/types/examination.type'
 import useGetExaminationDetail from '@/features/admin/management/examination/hooks/useGetExaminationDetail'
+import type { CreateExamSessionType } from '@/features/examiner/management/examination/hooks/useCreaetExamSession'
+import useCreateExamSession from '@/features/examiner/management/examination/hooks/useCreaetExamSession'
+import ExaminationSelect from '@/features/manager/dashboard/components/ExaminationSelect'
 
 interface CreateExamSessionModalProps {
-  examination: ExaminationType
   onClose: () => void
   onCreated: () => void
 }
 
+interface PaperSetFieldProps {
+  examinationId: string
+  register: ReturnType<typeof useCreateExamSession>['register']
+  error?: string
+}
+
+// Chỉ mount khi đã chọn kỳ thi => không gọi API detail với id rỗng
+function PaperSetField({ examinationId, register, error }: PaperSetFieldProps) {
+  const { examinationDetail, loading } = useGetExaminationDetail({
+    examinationId,
+  })
+
+  const paperSets = examinationDetail?.paperSets ?? []
+
+  return (
+    <div>
+      <label className="mb-1.5 block text-sm font-medium text-text-primary">
+        Đề thi <span className="text-danger">*</span>
+      </label>
+
+      <select
+        {...register('PaperSetId')}
+        disabled={loading || paperSets.length === 0}
+        className="w-full rounded-md border border-border-default bg-bg-primary px-3 py-2 text-sm text-text-primary outline-none focus:border-brand-orange disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        <option value="">
+          {loading
+            ? 'Đang tải danh sách Paper Set...'
+            : paperSets.length === 0
+              ? 'Không có đề thi nào'
+              : 'Chọn đề thi'}
+        </option>
+
+        {paperSets.map((paperSet) => (
+          <option key={paperSet.paperSetId} value={paperSet.paperSetId}>
+            {paperSet.paperSetCode} - {paperSet.totalQuestions} câu hỏi - {paperSet.lecturerName}
+          </option>
+        ))}
+      </select>
+
+      {error && <p className="mt-1 text-xs text-danger">{error}</p>}
+
+      <p className="mt-1 text-xs text-text-muted">
+        Chọn bộ đề được sử dụng cho đợt thi này.
+      </p>
+    </div>
+  )
+}
+
 export default function CreateExaminationSessionModal({
-  examination,
   onClose,
   onCreated,
 }: CreateExamSessionModalProps) {
+  const [examinationId, setExaminationId] = useState('')
+  const [examinationError, setExaminationError] = useState('')
+  // Đổi key để reset nhãn nội bộ của ExaminationSelect
+  const [selectKey, setSelectKey] = useState(0)
+
   const {
     register,
     handleSubmit,
     watch,
+    setValue,
     setFile,
     errors,
     loading,
     onSubmit,
   } = useCreateExamSession({
-    examinationId: examination.examinationId,
+    examinationId,
     onRefresh: onCreated,
   })
-  const {
-  examinationDetail,
-  loading: detailLoading,
-  } = useGetExaminationDetail({
-  examinationId: examination.examinationId,
-  })
 
-const paperSets = examinationDetail?.paperSets ?? []
   const selectedFile = watch('File')
+
+  const handleSelectExamination = (id: string) => {
+    // ExaminationSelect có lựa chọn "Tất cả kì thi", không hợp lệ khi tạo đợt thi
+    if (id === 'all') {
+      setExaminationId('')
+      setSelectKey((key) => key + 1)
+      setExaminationError('Vui lòng chọn một kỳ thi cụ thể')
+      setValue('PaperSetId', '')
+      return
+    }
+
+    setExaminationId(id)
+    setExaminationError('')
+    // Đổi kỳ thi => danh sách đề thi thay đổi, bỏ đề đã chọn trước đó
+    setValue('PaperSetId', '')
+  }
 
   const handleCreate = async (values: CreateExamSessionType) => {
     const success = await onSubmit(values)
@@ -48,28 +111,38 @@ const paperSets = examinationDetail?.paperSets ?? []
     }
   }
 
+  const handleFormSubmit = (event: FormEvent<HTMLFormElement>) => {
+    if (!examinationId) {
+      event.preventDefault()
+      setExaminationError('Vui lòng chọn kỳ thi')
+      return
+    }
+
+    return handleSubmit(handleCreate)(event)
+  }
+
   return (
     <Modal
       open={true}
       onClose={onClose}
-      title="Tạo kì thi"
+      title="Tạo đợt thi"
       maxWidth="xl"
     >
       <form
-        onSubmit={handleSubmit(handleCreate)}
+        onSubmit={handleFormSubmit}
         className="space-y-5 px-5 py-5"
       >
-        {/* Examination information */}
-        <div className="rounded-lg border border-border-default bg-bg-muted/40 p-3">
-          <p className="text-xs text-text-muted">Kỳ thi</p>
+        {/* Examination select */}
+        <div className="[&>div]:w-full">
+          <ExaminationSelect
+            key={selectKey}
+            value={examinationId}
+            onChange={handleSelectExamination}
+          />
 
-          <p className="mt-1 font-medium text-text-primary">
-            {examination.name}
-          </p>
-
-          <p className="mt-1 text-xs text-text-secondary">
-            {examination.examinationCode || 'Chưa có mã kỳ thi'}
-          </p>
+          {examinationError && (
+            <p className="mt-1 text-xs text-danger">{examinationError}</p>
+          )}
         </div>
 
         {/* Examination code */}
@@ -131,45 +204,15 @@ const paperSets = examinationDetail?.paperSets ?? []
           </div>
         </div>
 
-        {/* Status and PaperSetId */}
-          <div>
-            <label className="mb-1.5 block text-sm font-medium text-text-primary">
-              Đề thi <span className="text-danger">*</span>
-            </label>
-
-            <select
-              {...register('PaperSetId')}
-              disabled={detailLoading || paperSets.length === 0}
-              className="w-full rounded-md border border-border-default bg-bg-primary px-3 py-2 text-sm text-text-primary outline-none focus:border-brand-orange disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <option value="">
-                {detailLoading
-                  ? 'Đang tải danh sách Paper Set...'
-                  : paperSets.length === 0
-                    ? 'Không có đề thi nào'
-                    : 'Chọn đề thi'}
-              </option>
-
-              {paperSets.map((paperSet) => (
-                <option
-                  key={paperSet.paperSetId}
-                  value={paperSet.paperSetId}
-                >
-                  {paperSet.paperSetCode} - {paperSet.totalQuestions} câu hỏi - {paperSet.lecturerName}
-                </option>
-              ))}
-            </select>
-
-            {errors.PaperSetId && (
-              <p className="mt-1 text-xs text-danger">
-                {errors.PaperSetId.message}
-              </p>
-            )}
-
-            <p className="mt-1 text-xs text-text-muted">
-              Chọn bộ đề được sử dụng cho đợt thi này.
-            </p>
-          </div>
+        {/* Paper set */}
+        {examinationId && (
+          <PaperSetField
+            key={examinationId}
+            examinationId={examinationId}
+            register={register}
+            error={errors.PaperSetId?.message}
+          />
+        )}
 
         {/* File upload */}
         <div>

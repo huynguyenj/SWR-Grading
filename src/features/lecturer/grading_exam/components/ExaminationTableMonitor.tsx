@@ -5,8 +5,8 @@ import { EXAMINATION_KIND_LABEL, type ExaminationType } from '@/features/admin/m
 import ExamSessionStatusBadge from '@/features/admin/management/examination/components/ExaminationBadge'
 import Pagination from '@/components/ui/pagination'
 import { useState } from 'react'
-import ViewExamSessionModal from '@/features/admin/management/examination/components/ViewExamSessionModal'
 import Loading_Circle from '@/components/ui/loading_circle'
+import ViewExaminationModal from '@/features/admin/management/examination/components/ViewExamSessionModal'
 
 interface ExaminationTableMonitorProps {
   onOpenUpload: (examination: ExaminationType) => void
@@ -116,7 +116,7 @@ export default function ExaminationTableMonitor({ onOpenUpload }: ExaminationTab
                 totalPages={examinationDataList?.totalPages}
                 totalItems={examinationDataList?.totalCount}
         />
-        <ViewExamSessionModal
+        <ViewExaminationModal
             session={viewExamSession}
             onClose={() => setViewExamSession(null)}
         />

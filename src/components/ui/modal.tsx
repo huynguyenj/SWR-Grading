@@ -6,7 +6,7 @@ export interface ModalProps {
   onClose: () => void
   title?: string
   children: React.ReactNode
-  maxWidth?: 'sm' | 'md' | 'lg' | 'xl'|'full'
+  maxWidth?: 'sm' | 'md' | 'lg' | 'xl'|'full' | '2xl'
 }
 
 const maxWidthClasses: Record<NonNullable<ModalProps['maxWidth']>, string> = {
@@ -14,6 +14,7 @@ const maxWidthClasses: Record<NonNullable<ModalProps['maxWidth']>, string> = {
   md: 'max-w-md',
   lg: 'max-w-lg',
   xl: 'max-w-xl',
+  "2xl": 'max-w-2xl',
   full: 'w-full'
 }
 
