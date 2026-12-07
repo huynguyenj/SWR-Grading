@@ -13,7 +13,7 @@ interface UpdateExamSessionModalProps {
   semesters: SemesterType[]
 }
 
-export default function UpdateExamSessionModal({
+export default function UpdateExaminationModal({
   onClose,
   onRefresh,
   semesters,

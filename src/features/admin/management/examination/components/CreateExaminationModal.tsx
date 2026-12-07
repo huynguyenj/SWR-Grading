@@ -12,7 +12,7 @@ interface CreateExamSessionModalProps {
   semesters: SemesterType[]
 }
 
-export default function CreateExamSessionModal({
+export default function CreateExaminationModal({
   open,
   onClose,
   onRefresh,

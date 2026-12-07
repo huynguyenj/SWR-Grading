@@ -1,11 +1,11 @@
 import Pagination from '@/components/ui/pagination'
 import ConfirmDeleteExamModal from '@/features/admin/management/examination/components/ConfirmDeleteExamModal'
-import CreateExamSessionModal from '@/features/admin/management/examination/components/CreateExamSessionModal'
+import CreateExaminationModal from '@/features/admin/management/examination/components/CreateExaminationModal'
 import ExaminationTable from '@/features/admin/management/examination/components/ExaminationTable'
 import type { SortDirection, SortField } from '@/features/admin/management/examination/components/Examinationtoolbar'
-import ExamSessionsToolbar from '@/features/admin/management/examination/components/Examinationtoolbar'
-import UpdateExamSessionModal from '@/features/admin/management/examination/components/UpdateExamSessionModal'
-import ViewExamSessionModal from '@/features/admin/management/examination/components/ViewExamSessionModal'
+import ExaminationToolbar from '@/features/admin/management/examination/components/Examinationtoolbar'
+import UpdateExaminationModal from '@/features/admin/management/examination/components/UpdateExamSessionModal'
+import ViewExaminationModal from '@/features/admin/management/examination/components/ViewExamSessionModal'
 import useGetExaminationList from '@/features/admin/management/examination/hooks/useGetExaminationList'
 import type { ExaminationStatus, ExaminationType } from '@/features/admin/management/examination/types/examination.type'
 import useGetSemester from '@/features/admin/management/semester/hooks/useGetSemester'
@@ -71,7 +71,7 @@ export default function ExaminationManagementPage() {
 
       {semesterDataList?.items ? (
         <>
-          <ExamSessionsToolbar
+          <ExaminationToolbar
             search={search}
             onSearchChange={setSearch}
             semesterFilter={semesterFilter}
@@ -112,18 +112,18 @@ export default function ExaminationManagementPage() {
             pageSize={pageExaminationSize}
           />
 
-          <CreateExamSessionModal
+          <CreateExaminationModal
             open={modalOpen}
             onClose={() => setModalOpen(false)}
             semesters={semesterDataList.items}
             onRefresh={refresh}
           />
 
-          <ViewExamSessionModal
+          <ViewExaminationModal
             session={viewExamSession}
             onClose={() => setViewExamSession(null)}
           />
-          <UpdateExamSessionModal
+          <UpdateExaminationModal
             examination={editExamSession}
             onClose={() => setEditExamSession(null)}
             semesters={semesterDataList.items}

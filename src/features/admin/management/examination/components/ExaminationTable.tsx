@@ -4,8 +4,7 @@ import {
   FiEdit,
   FiEye,
   FiList,
-  FiPlus,
-  FiTrash,
+  FiTrash2,
 } from 'react-icons/fi'
 
 import {
@@ -17,7 +16,6 @@ import { formatDate } from '@/utils/format'
 import ExamSessionStatusBadge from './ExaminationBadge'
 import Button from '@/components/ui/button'
 import ExaminationSessionsModal from '@/features/examiner/management/examination/components/ExaminationSessionsModal'
-import CreateExaminationSessionModal from '@/features/examiner/management/examination/components/CreateExaminationSessionModal'
 import Loading_Circle from '@/components/ui/loading_circle'
 
 interface ExamSessionsTableProps {
@@ -26,7 +24,6 @@ interface ExamSessionsTableProps {
   onView: (exam: ExaminationType) => void
   onEdit: (exam: ExaminationType) => void
   onDelete: (exam: ExaminationType) => void
-  onRefresh?: () => void
   loading?: boolean
 }
 
@@ -37,10 +34,8 @@ export default function ExaminationTable({
   onDelete,
   onEdit,
   onView,
-  onRefresh
 }: ExamSessionsTableProps) {
   const [selectedExamination, setSelectedExamination] = useState<ExaminationType | null>(null)
-  const [creatingExamination, setCreatingExamination] = useState<ExaminationType | null>(null)
 
   function semesterName(id: string) {
     return semesters.find((s) => s.semesterId === id)?.name ?? '—'
@@ -122,15 +117,15 @@ export default function ExaminationTable({
                 </td>
 
                 <td className="px-4 py-3">
-                  <div className="grid grid-cols-3 items-center justify-end gap-1">
-                    <button
+                  <div className="flex items-center justify-center gap-2">
+                    {/* <button
                       onClick={() => setCreatingExamination(session)}
                       className="rounded-md p-1.5 text-text-muted hover:bg-bg-muted hover:text-success transition-colors"
                       aria-label="Tạo đợt thi"
                       title="Tạo đợt thi"
                     >
                       <FiPlus className="h-4 w-4" />
-                    </button>
+                    </button> */}
                     {/* Xem chi tiết */}
                     <button
                       onClick={() => onView(session)}
@@ -167,7 +162,7 @@ export default function ExaminationTable({
                       aria-label="Xóa"
                       
                     >
-                      <FiTrash className="h-4 w-4" />
+                          <FiTrash2 size={17} />
                     </Button>
                   </div>
                 </td>
@@ -182,15 +177,6 @@ export default function ExaminationTable({
         <ExaminationSessionsModal
           examination={selectedExamination}
           onClose={() => setSelectedExamination(null)}
-        />
-      )}
-      {creatingExamination && (
-        <CreateExaminationSessionModal
-          examination={creatingExamination}
-          onClose={() => setCreatingExamination(null)}
-          onCreated={() => {
-            onRefresh?.()
-          }}
         />
       )}
     </> 

@@ -3,8 +3,8 @@ import Modal from '@/components/ui/modal'
 import { formatDate } from '@/utils/format'
 import type { ExaminationType } from '@/features/admin/management/examination/types/examination.type'
 import useGetExaminationSessions from '../hooks/useGetExamSession'
-import ExamSessionStatusBadge from '@/features/admin/management/examination/components/ExaminationBadge'
 import Button from '@/components/ui/button'
+import ExaminationSessionStatusBadge from './ExaminationSessionStatusBadge'
 
 interface ExaminationSessionsModalProps {
   examination: ExaminationType
@@ -24,7 +24,7 @@ export default function ExaminationSessionsModal({
       open={true}
       onClose={onClose}
       title={`Danh sách đợt thi - ${examination.name}`}
-      maxWidth="xl"
+      maxWidth="2xl"
     >
       <div className="px-4 py-5 overflow-y-auto">
         {/* Examination information */}
@@ -133,7 +133,9 @@ export default function ExaminationSessionsModal({
 
 
                       <td className="px-4 py-3">
-                        <ExamSessionStatusBadge status={session.status} />
+                                          <ExaminationSessionStatusBadge
+                                            sessionStatus={session.status}
+                                          />
                       </td>
                       <td className="px-4 py-3 text-text-secondary">
                         <div className='flex items-center justify-end gap-1'>
