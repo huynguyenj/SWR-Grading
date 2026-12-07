@@ -1,4 +1,4 @@
-import type { ExaminationStatus } from '@/features/admin/management/examination/types/examination.type'
+import type { ExamSessionStatusType } from '@/features/manager/examination_session/types/exam_session_type'
 
 export interface ExaminationSessionStudentType {
   studentId: string
@@ -28,7 +28,7 @@ export interface ExaminationSessionType {
   examinationCode: string
   startDate: string
   startTime: string
-  status: ExaminationStatus
+  status: ExamSessionStatusType
   semesterId: string
   paperSetId: string
 

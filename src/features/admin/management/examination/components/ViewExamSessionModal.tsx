@@ -29,7 +29,7 @@ interface ViewExamSessionModalProps {
   onClose: () => void
 }
 
-export default function ViewExamSessionModal({
+export default function ViewExaminationModal({
   session,
   onClose,
 }: ViewExamSessionModalProps) {

@@ -84,7 +84,9 @@ export default function ExaminationSessionDetailModal({
             <div className="min-w-0">
               <p className="text-xs text-text-muted">Trạng thái</p>
               <p className="mt-1 break-words text-sm font-medium text-text-primary">
-                { session.status && <ExaminationSessionStatusBadge sessionStatus={session.status}/>}
+               {session.status != null && (
+                <ExaminationSessionStatusBadge sessionStatus={session.status} />
+                )}
               </p>
             </div>
             </div>
