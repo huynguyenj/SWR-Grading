@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { FiUploadCloud } from 'react-icons/fi'
 import Button from '@/components/ui/button'
 import Modal from '@/components/ui/modal'
+import DocxView from './DocxView'
 import ErrorBox from './ErrorBox'
 
 const MAX_SIZE = 10 * 1024 * 1024
@@ -18,6 +19,7 @@ export default function UploadGivenFileModal({ onClose, onUpload, notice }: Uplo
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const [serverError, setServerError] = useState('')
+  const [previewed, setPreviewed] = useState<File>()
 
   const pick = (picked?: File) => {
     if (!picked) return
@@ -38,7 +40,7 @@ export default function UploadGivenFileModal({ onClose, onUpload, notice }: Uplo
   }
 
   return (
-    <Modal open onClose={onClose} title="Tải phiên bản mới">
+    <Modal open onClose={onClose} title="Tải phiên bản mới" maxWidth={file ? '2xl' : undefined}>
       <div className="space-y-4 px-5 py-4">
         <label
           onDragOver={(e) => e.preventDefault()}
@@ -55,6 +57,17 @@ export default function UploadGivenFileModal({ onClose, onUpload, notice }: Uplo
         </label>
         {error && <p className="text-xs text-danger">{error}</p>}
 
+        {/* Nothing is sent until "Tải lên": a wrong pick can still be swapped here. */}
+        {file && (
+          <DocxView
+            key={`${file.name}-${file.size}-${file.lastModified}`}
+            load={async () => file}
+            className="h-[35vh]"
+            checkQuestions
+            onSettled={() => setPreviewed(file)}
+          />
+        )}
+
         <label className="block text-sm font-medium text-text-primary">
           Tên hiển thị
           <input
@@ -70,7 +83,7 @@ export default function UploadGivenFileModal({ onClose, onUpload, notice }: Uplo
 
         <div className="flex justify-end gap-2">
           <Button variant="basic" onClick={onClose}>Hủy</Button>
-          <Button disabled={!file || saving} onClick={submit}>{saving ? 'Đang tải...' : 'Tải lên'}</Button>
+          <Button disabled={!file || previewed !== file || saving} onClick={submit}>{saving ? 'Đang tải...' : 'Tải lên'}</Button>
         </div>
       </div>
     </Modal>
