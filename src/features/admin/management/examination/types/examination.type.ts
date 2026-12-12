@@ -12,7 +12,7 @@ export type ExaminationStatus = 0 | 1 | 2 | 3 | 4
 export type ExaminationKind = 0 | 1 | 2
 
 export const EXAMINATION_STATUS_LABEL: Record<ExaminationStatus, string> = {
-  0: 'Nháp',
+  0: 'Chưa diễn ra',
   1: 'Đang diễn ra',
   2: 'Đã đóng',
   3: 'Đã hoàn thành',
