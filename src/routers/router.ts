@@ -139,6 +139,12 @@ export const router = createBrowserRouter([
                         }
                   },
                   {
+                        path: '/manager/given-file',
+                        lazy: {
+                              Component: async() => (await import('@/pages/manager/ManagerGivenFilePage')).default
+                        }
+                  },
+                  {
                         path:'/manager/grading-session',
                         lazy: {
                               Component: async() => (await import('@/pages/manager/ManagerGradingSessionPage')).default
