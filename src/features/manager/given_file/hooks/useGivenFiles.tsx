@@ -17,6 +17,15 @@ async function getAllPages<T>(url: string) {
   }
 }
 
+// The API envelope carries `code` and `message`; no envelope means the server was never reached.
+function describe(error: unknown, fallback: string) {
+  const { code, message } = (error ?? {}) as { code?: number; message?: string }
+  if (code === 401) return 'Phiên đăng nhập đã hết hạn, hãy đăng nhập lại.'
+  if (code === 403) return 'Bạn không có quyền thực hiện thao tác này.'
+  if (error === undefined) return 'Không kết nối được máy chủ, hãy kiểm tra mạng rồi thử lại.'
+  return message || fallback
+}
+
 export const fetchGivenFileBlob = async (id: string) =>
   (await apiPrivate.get(`given-files/${id}/download`, { responseType: 'blob' })) as unknown as Blob
 
@@ -38,6 +47,7 @@ export default function useGivenFiles() {
   const [examinations, setExaminations] = useState<GivenFileExamination[]>([])
   const [semesters, setSemesters] = useState<SemesterOption[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
 
   const refresh = useCallback(async () => {
     try {
@@ -49,8 +59,9 @@ export default function useGivenFiles() {
       setFiles(fileList)
       setExaminations(examList)
       setSemesters(semesterList)
-    } catch {
-      toast.error('Không tải được dữ liệu mẫu bài làm')
+      setLoadError('')
+    } catch (error) {
+      setLoadError(describe(error, 'Không tải được dữ liệu given file.'))
     } finally {
       setLoading(false)
     }
@@ -61,16 +72,17 @@ export default function useGivenFiles() {
     refresh()
   }, [refresh])
 
-  // Runs a change, reports the outcome and reloads. Returns false when the API refused it.
+  // Runs a change and reloads. Returns '' on success, otherwise the message for the dialog to show.
   const run = async (request: () => Promise<unknown>, success: string) => {
     try {
       await request()
       toast.success(success)
       await refresh()
-      return true
+      return ''
     } catch (error) {
-      toast.error((error as { message?: string } | undefined)?.message ?? 'Thao tác không thành công')
-      return false
+      // The data may be why it was refused (someone else changed it, the exam day arrived).
+      await refresh()
+      return describe(error, 'Thao tác không thành công, hãy thử lại.')
     }
   }
 
@@ -83,7 +95,7 @@ export default function useGivenFiles() {
   const setCurrent = (id: string) =>
     run(() => apiPrivate.put(`given-files/${id}/current`), 'Đã đổi bản hiện hành')
   const setExaminationFile = (examinationId: string, givenFileId: string) =>
-    run(() => apiPrivate.put(`examinations/${examinationId}/given-file`, { givenFileId }), 'Đã đổi mẫu cho kỳ thi')
+    run(() => apiPrivate.put(`examinations/${examinationId}/given-file`, { givenFileId }), 'Đã đổi given file cho kỳ thi')
 
-  return { files, examinations, semesters, loading, upload, setCurrent, setExaminationFile }
+  return { files, examinations, semesters, loading, loadError, refresh, upload, setCurrent, setExaminationFile }
 }

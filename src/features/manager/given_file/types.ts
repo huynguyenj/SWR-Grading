@@ -15,6 +15,8 @@ export interface GivenFileExamination {
   name: string
   examinationType: ExaminationKind
   startDate: string
+  endDate: string
+  givenFileLocksOn: string
   status: ExaminationStatus
   semesterId: string
   givenFileId: string | null

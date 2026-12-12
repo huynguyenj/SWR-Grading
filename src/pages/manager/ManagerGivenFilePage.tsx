@@ -6,6 +6,7 @@ import Loading_Circle from '@/components/ui/loading_circle'
 import Modal from '@/components/ui/modal'
 import Tabs from '@/components/ui/tabs'
 import { EXAMINATION_STATUS_LABEL } from '@/features/admin/management/examination/types/examination.type'
+import ErrorBox from '@/features/manager/given_file/components/ErrorBox'
 import GivenFilePreviewModal from '@/features/manager/given_file/components/GivenFilePreviewModal'
 import SortableTable, { type Column } from '@/features/manager/given_file/components/SortableTable'
 import UploadGivenFileModal from '@/features/manager/given_file/components/UploadGivenFileModal'
@@ -15,6 +16,11 @@ import type { GivenFile, GivenFileExamination } from '@/features/manager/given_f
 // Indexed by the backend ExaminationType enum.
 const EXAM_TYPES = ['RE', 'PE', '3W', 'RE_3W']
 const NOT_STARTED = 0
+const FINISHED = [2, 3, 4] // Closed, Completed, Cancelled
+
+// yyyy-MM-dd in Vietnam, comparable with the dates the API sends.
+const todayInVietnam = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' })
+const formatDate = (date: string) => new Date(date).toLocaleDateString('vi-VN')
 
 const formatDateTime = (iso: string) => new Date(iso).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })
 
@@ -22,7 +28,7 @@ const formatDateTime = (iso: string) => new Date(iso).toLocaleString('vi-VN', { 
 const lift = 'transition hover:-translate-y-px hover:shadow-sm active:translate-y-0'
 
 export default function ManagerGivenFilePage() {
-  const { files, examinations, semesters, loading, upload, setCurrent, setExaminationFile } = useGivenFiles()
+  const { files, examinations, semesters, loading, loadError, refresh, upload, setCurrent, setExaminationFile } = useGivenFiles()
   const [tab, setTab] = useState('versions')
   const [search, setSearch] = useState('')
   const [semesterId, setSemesterId] = useState('')
@@ -31,17 +37,55 @@ export default function ManagerGivenFilePage() {
   const [makeCurrent, setMakeCurrent] = useState<GivenFile>()
   const [editing, setEditing] = useState<GivenFileExamination>()
   const [selectedFileId, setSelectedFileId] = useState('')
+  const [actionError, setActionError] = useState('')
 
   if (loading) return <Loading_Circle />
+  if (loadError)
+    return (
+      <div className="space-y-3">
+        <ErrorBox message={loadError} />
+        <Button variant="basic" className={lift} onClick={refresh}>Thử lại</Button>
+      </div>
+    )
 
   const current = files.find((f) => f.isCurrent)
   const fileOf = (exam: GivenFileExamination) => files.find((f) => f.givenFileId === exam.givenFileId)
   const semesterCode = (id: string) => semesters.find((s) => s.semesterId === id)?.semesterCode ?? ''
   const uses = (id: string) => examinations.filter((e) => e.givenFileId === id).length
+  const today = todayInVietnam()
+  const canChange = (exam: GivenFileExamination) => exam.status === NOT_STARTED && today < exam.givenFileLocksOn
   const isOutdated = (exam: GivenFileExamination) =>
-    exam.status === NOT_STARTED && !!exam.givenFileId && exam.givenFileId !== current?.givenFileId
-  const missing = examinations.filter((e) => e.status === NOT_STARTED && !e.givenFileId).length
+    canChange(exam) && !!exam.givenFileId && exam.givenFileId !== current?.givenFileId
+  const missing = examinations.filter((e) => canChange(e) && !e.givenFileId).length
   const outdated = examinations.filter(isOutdated).length
+  const running = examinations.filter(
+    (e) => !FINISHED.includes(e.status) && e.givenFileLocksOn <= today && today <= e.endDate,
+  )
+  const upcoming = examinations.filter(canChange).length
+
+  // What making another version current does and does not change.
+  const effectNotice = (
+    <div className="space-y-1 rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-sm">
+      {running.length > 0 && (
+        <p>
+          Kỳ thi <b>{running.map((e) => e.name).join(', ')}</b> hiện đang diễn ra và vẫn giữ given file cũ.
+        </p>
+      )}
+      <p>Bản hiện hành mới chỉ có hiệu lực với kỳ thi tạo từ bây giờ.</p>
+      {upcoming > 0 && (
+        <p>{upcoming} kỳ thi chưa tới ngày thi cũng giữ given file đang gắn; muốn đổi thì vào tab "Given file theo kỳ thi".</p>
+      )}
+    </div>
+  )
+
+  const closeConfirm = () => {
+    setMakeCurrent(undefined)
+    setActionError('')
+  }
+  const closeEditor = () => {
+    setEditing(undefined)
+    setActionError('')
+  }
 
   const matches = (...values: (string | number)[]) =>
     values.join(' ').toLowerCase().includes(search.trim().toLowerCase())
@@ -67,18 +111,18 @@ export default function ManagerGivenFilePage() {
     { header: 'Kỳ thi', value: (e) => e.name },
     { header: 'Học kỳ', value: (e) => semesterCode(e.semesterId) },
     { header: 'Loại', value: (e) => EXAM_TYPES[e.examinationType] ?? '' },
-    { header: 'Ngày bắt đầu', value: (e) => e.startDate, cell: (e) => new Date(e.startDate).toLocaleDateString('vi-VN') },
+    { header: 'Ngày bắt đầu', value: (e) => e.startDate, cell: (e) => formatDate(e.startDate) },
     {
       header: 'Trạng thái',
       value: (e) => EXAMINATION_STATUS_LABEL[e.status],
       cell: (e) => <Badge content={EXAMINATION_STATUS_LABEL[e.status]} />,
     },
     {
-      header: 'Phiên bản mẫu bài làm',
+      header: 'Given file đang áp dụng',
       value: (e) => fileOf(e)?.version ?? 0,
       cell: (e) => {
         const file = fileOf(e)
-        if (!file) return <Badge content="Chưa có" variant={e.status === NOT_STARTED ? 'danger' : 'default'} />
+        if (!file) return <Badge content="Chưa có" variant={canChange(e) ? 'danger' : 'default'} />
         return (
           <span className="flex items-center gap-2">
             v{file.version} · {file.displayName}
@@ -101,10 +145,10 @@ export default function ManagerGivenFilePage() {
         <div>
           <div className="flex items-center gap-2">
             <FiFileText className="h-6 w-6 text-brand-orange" />
-            <h1 className="text-xl font-semibold text-text-primary">Quản lý mẫu bài làm</h1>
+            <h1 className="text-xl font-semibold text-text-primary">Quản lý given file</h1>
           </div>
           <p className="mt-1 text-sm text-text-secondary">
-            File mẫu (given file) phát cho sinh viên. Muốn sửa: tải về, sửa bằng Word, rồi tải lên thành phiên bản mới.
+            File mẫu bài làm phát cho sinh viên. Muốn sửa: tải về, sửa bằng Word, rồi tải lên thành phiên bản mới.
           </p>
         </div>
         <Button className={lift} onClick={() => setIsUpload(true)}>
@@ -130,12 +174,12 @@ export default function ManagerGivenFilePage() {
             </Button>
           </>
         ) : (
-          <p className="text-sm text-text-secondary">Chưa có mẫu bài làm nào. Hãy tải lên phiên bản đầu tiên.</p>
+          <p className="text-sm text-text-secondary">Chưa có given file nào. Hãy tải lên phiên bản đầu tiên.</p>
         )}
       </div>
 
       <Tabs
-        tabs={[{ id: 'versions', label: 'Các phiên bản' }, { id: 'exams', label: 'Kỳ thi đang dùng' }]}
+        tabs={[{ id: 'versions', label: 'Các phiên bản' }, { id: 'exams', label: 'Given file theo kỳ thi' }]}
         activeTab={tab}
         onChange={setTab}
       />
@@ -184,8 +228,8 @@ export default function ManagerGivenFilePage() {
         <>
           {(missing > 0 || outdated > 0) && (
             <p className="rounded-md border border-warning/40 bg-warning/10 px-4 py-2.5 text-sm">
-              Kỳ thi chưa diễn ra:{' '}
-              {[missing && `${missing} chưa có mẫu bài làm`, outdated && `${outdated} đang dùng bản cũ`]
+              Kỳ thi chưa tới ngày thi:{' '}
+              {[missing && `${missing} chưa có given file`, outdated && `${outdated} đang dùng bản cũ`]
                 .filter(Boolean)
                 .join(', ')}
               .
@@ -214,12 +258,15 @@ export default function ManagerGivenFilePage() {
               return (
                 <>
                   {file && <Button variant="basic" className={lift} onClick={() => setPreview(file)}>Xem</Button>}
-                  {e.status === NOT_STARTED ? (
+                  {canChange(e) ? (
                     <Button variant="basic" className={lift} disabled={files.length === 0} onClick={() => openEditor(e)}>
-                      Đổi file
+                      Đổi given file
                     </Button>
                   ) : (
-                    <span className="flex items-center gap-1 px-2 text-xs text-text-muted">
+                    <span
+                      className="flex items-center gap-1 px-2 text-xs text-text-muted"
+                      title={`Không đổi được từ ngày ${formatDate(e.givenFileLocksOn)} (ngày thi) hoặc khi kỳ thi đã kết thúc`}
+                    >
                       <FiLock className="h-3 w-3" /> Đã khóa
                     </span>
                   )}
@@ -230,20 +277,24 @@ export default function ManagerGivenFilePage() {
         </>
       )}
 
-      {isUpload && <UploadGivenFileModal onClose={() => setIsUpload(false)} onUpload={upload} />}
+      {isUpload && <UploadGivenFileModal onClose={() => setIsUpload(false)} onUpload={upload} notice={effectNotice} />}
       {preview && <GivenFilePreviewModal file={preview} onClose={() => setPreview(undefined)} />}
 
-      <Modal open={!!makeCurrent} onClose={() => setMakeCurrent(undefined)} title="Đặt làm hiện hành?">
+      <Modal open={!!makeCurrent} onClose={closeConfirm} title="Đặt làm hiện hành?">
         {makeCurrent && (
           <div className="space-y-4 px-5 py-4">
             <p className="text-sm">
-              Kỳ thi tạo từ bây giờ sẽ dùng <b>v{makeCurrent.version} · {makeCurrent.displayName}</b>. Kỳ thi đã tạo không đổi.
+              Đặt <b>v{makeCurrent.version} · {makeCurrent.displayName}</b> làm bản hiện hành.
             </p>
+            {effectNotice}
+            <ErrorBox message={actionError} />
             <div className="flex justify-end gap-2">
-              <Button variant="basic" onClick={() => setMakeCurrent(undefined)}>Hủy</Button>
+              <Button variant="basic" onClick={closeConfirm}>Hủy</Button>
               <Button
                 onClick={async () => {
-                  if (await setCurrent(makeCurrent.givenFileId)) setMakeCurrent(undefined)
+                  const failure = await setCurrent(makeCurrent.givenFileId)
+                  if (failure) setActionError(failure)
+                  else closeConfirm()
                 }}
               >
                 Đồng ý
@@ -253,28 +304,36 @@ export default function ManagerGivenFilePage() {
         )}
       </Modal>
 
-      <Modal open={!!editing} onClose={() => setEditing(undefined)} title={editing && `Đổi mẫu bài làm · ${editing.name}`}>
+      <Modal open={!!editing} onClose={closeEditor} title={editing && `Đổi given file cho kỳ thi ${editing.name}`}>
         {editing && (
           <div className="space-y-4 px-5 py-4">
             <label className="block text-sm font-medium">
-              Phiên bản
+              Given file phát cho sinh viên
               <select
                 value={selectedFileId}
                 onChange={(e) => setSelectedFileId(e.target.value)}
                 className="mt-1.5 w-full rounded-md border border-border-default bg-bg-primary px-3 py-2 text-sm font-normal"
               >
                 {files.map((f) => (
-                  <option key={f.givenFileId} value={f.givenFileId}>v{f.version} · {f.displayName}</option>
+                  <option key={f.givenFileId} value={f.givenFileId}>
+                    v{f.version} · {f.displayName}
+                    {f.givenFileId === editing.givenFileId ? ' (kỳ này đang dùng)' : f.isCurrent ? ' (hiện hành)' : ''}
+                  </option>
                 ))}
               </select>
             </label>
-            <p className="text-xs text-text-secondary">Chỉ đổi được khi kỳ thi chưa diễn ra.</p>
+            <p className="text-xs text-text-secondary">
+              Chỉ đổi được trước ngày thi ({formatDate(editing.givenFileLocksOn)}).
+            </p>
+            <ErrorBox message={actionError} />
             <div className="flex justify-end gap-2">
-              <Button variant="basic" onClick={() => setEditing(undefined)}>Hủy</Button>
+              <Button variant="basic" onClick={closeEditor}>Hủy</Button>
               <Button
                 disabled={!selectedFileId}
                 onClick={async () => {
-                  if (await setExaminationFile(editing.examinationId, selectedFileId)) setEditing(undefined)
+                  const failure = await setExaminationFile(editing.examinationId, selectedFileId)
+                  if (failure) setActionError(failure)
+                  else closeEditor()
                 }}
               >
                 Lưu

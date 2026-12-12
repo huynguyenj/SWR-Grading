@@ -17,7 +17,7 @@ export const managerNavItem: NavSection[] = [
     items: [
         { label: 'Dashboard', href: '/manager', icon: MdDashboard },
         { label: 'Đợt thi', href: '/manager/examination-session', icon: FiFlag },
-        { label: 'Quản lý mẫu bài làm', href: '/manager/given-file', icon: FiFileText },
+        { label: 'Quản lý given file', href: '/manager/given-file', icon: FiFileText },
         { label: 'Quản lý phiên chấm', href: '/manager/grading-session', icon: MdGrade },
         { label: 'Quản lý đơn', href: '/manager/application', icon: FaWpforms },
         { label: 'Quản lý giám khảo', href: '/manager/monitor', icon: FaUser },
