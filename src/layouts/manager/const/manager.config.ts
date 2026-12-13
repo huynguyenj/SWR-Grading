@@ -1,5 +1,5 @@
 import type { NavSection } from "@/layouts/admin/constants/Nav.config";
-import { FiFlag } from "react-icons/fi";
+import { FiFileText, FiFlag } from "react-icons/fi";
 import { MdDashboard, MdGrade, MdLibraryBooks } from "react-icons/md";
 import { FaUser, FaWpforms } from "react-icons/fa";
 import { HiDocumentReport } from "react-icons/hi";
@@ -17,9 +17,10 @@ export const managerNavItem: NavSection[] = [
     items: [
         { label: 'Dashboard', href: '/manager', icon: MdDashboard },
         { label: 'Đợt thi', href: '/manager/examination-session', icon: FiFlag },
-        { label: 'Quản lí phiên chấm', href: '/manager/grading-session', icon: MdGrade },
-        { label: 'Quản lí đơn', href: '/manager/application', icon: FaWpforms },
-        { label: 'Quản lí giám khảo', href: '/manager/monitor', icon: FaUser },
+        { label: 'Quản lý given file', href: '/manager/given-file', icon: FiFileText },
+        { label: 'Quản lý phiên chấm', href: '/manager/grading-session', icon: MdGrade },
+        { label: 'Quản lý đơn', href: '/manager/application', icon: FaWpforms },
+        { label: 'Quản lý giám khảo', href: '/manager/monitor', icon: FaUser },
         { label: 'Danh sách kết quả', href: '/manager/submissions', icon: MdLibraryBooks },
         { label: 'Báo cáo hiệu suất', href: '/manager/report', icon: HiDocumentReport },
     ],
