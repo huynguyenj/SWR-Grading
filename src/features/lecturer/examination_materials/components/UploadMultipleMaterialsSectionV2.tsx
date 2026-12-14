@@ -34,7 +34,7 @@ export default function UploadMultipleMaterialSectionV2({
 
     setMaterialQuestionFile,
     setMaterialRubricFile,
-    setMaterialAnswerTemplateFile,
+    // setMaterialAnswerTemplateFile,
   } = useUploadMultipleExamMaterialsV2()
 
   useEffect(() => {
@@ -43,11 +43,11 @@ export default function UploadMultipleMaterialSectionV2({
         ExaminationId: examination.examinationId,
         Materials: [
           {
-            Description: "",
+            // Description: "",
             Questions: [],
             Question: undefined as unknown as File,
             AnswerRubric: undefined as unknown as File,
-            AnswerTemplate: undefined as unknown as File,
+            // AnswerTemplate: undefined as unknown as File,
           },
         ],
       })
@@ -127,7 +127,7 @@ export default function UploadMultipleMaterialSectionV2({
               onRemove={() => removeMaterial(materialIndex)}
               setQuestionFile={setMaterialQuestionFile}
               setRubricFile={setMaterialRubricFile}
-              setAnswerTemplateFile={setMaterialAnswerTemplateFile}
+              // setAnswerTemplateFile={setMaterialAnswerTemplateFile}
             />
           ))}
         </div>

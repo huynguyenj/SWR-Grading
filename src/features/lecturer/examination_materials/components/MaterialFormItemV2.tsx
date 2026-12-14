@@ -35,10 +35,10 @@ interface MaterialFormItemProps {
     index: number,
     file: File | null,
   ) => void
-  setAnswerTemplateFile: (
-    index: number,
-    file: File | null,
-  ) => void
+  // setAnswerTemplateFile: (
+  //   index: number,
+  //   file: File | null,
+  // ) => void
 }
 
 export default function MaterialFormItemV2({
@@ -50,7 +50,7 @@ export default function MaterialFormItemV2({
   onRemove,
   setQuestionFile,
   setRubricFile,
-  setAnswerTemplateFile,
+  // setAnswerTemplateFile,
 }: MaterialFormItemProps) {
   const {
     fields: questionFields,
@@ -117,17 +117,17 @@ export default function MaterialFormItemV2({
           Nội dung
         </label>
 
-        <TextArea
+        {/* <TextArea
           placeholder="VD: Đề thi bao gồm các câu hỏi về diagram và quy trình..."
           rows={3}
           {...register(`Materials.${materialIndex}.Description`)}
-        />
+        /> */}
 
-        {materialErrors?.Description && (
+        {/* {materialErrors?.Description && (
           <p className="mt-1 text-xs text-danger">
             {materialErrors.Description.message}
           </p>
-        )}
+        )} */}
       </div>
 
       {/* Files */}
@@ -174,7 +174,7 @@ export default function MaterialFormItemV2({
                 materialErrors?.AnswerRubric?.message
               }
             />
-            <SingleFileUploadField
+            {/* <SingleFileUploadField
               label="File đáp án (.docx)"
               file={material.AnswerTemplate}
               onChange={(file) =>
@@ -187,7 +187,7 @@ export default function MaterialFormItemV2({
               error={
                 materialErrors?.AnswerTemplate?.message
               }
-            />
+            /> */}
 
           </div>
         </div>
