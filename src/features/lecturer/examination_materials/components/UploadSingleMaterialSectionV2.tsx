@@ -31,11 +31,11 @@ export default function UploadSingleMaterialSectionV2({ isSelected, examination,
       removeQuestion,
       setQuestionFile,
       setRubricFile,
-      setAnswerTemplateFile,
+      // setAnswerTemplateFile,
     } = useUploadExamMaterialV2()
    const questionFile = watch('Question')
    const rubricFile = watch('AnswerRubric')
-   const answerTemplateFile = watch('AnswerTemplate')
+  //  const answerTemplateFile = watch('AnswerTemplate')
    const { handlePreviewFile, questionList, loading: previewLoading } = useReadFile()
   // Mỗi khi mở modal cho 1 học kỳ khác -> reset form + gán sẵn semesterId
   useEffect(() => {
@@ -55,7 +55,7 @@ export default function UploadSingleMaterialSectionV2({ isSelected, examination,
         ExaminationId: examination.examinationId,
         Question: questionFile,
         AnswerRubric: rubricFile,
-        AnswerTemplate: answerTemplateFile,
+        // AnswerTemplate: answerTemplateFile,
         Questions: questionList.map((q) => {
           return {
             title: q.title,
@@ -121,13 +121,13 @@ export default function UploadSingleMaterialSectionV2({ isSelected, examination,
                      accept=".xlsx"
                      error={errors.AnswerRubric?.message}
                    />
-                   <SingleFileUploadField
+                   {/* <SingleFileUploadField
                      label="File đáp án (.docx)"
                      file={answerTemplateFile}
                      onChange={setAnswerTemplateFile}
                      accept={DOCX_ACCEPT}
                      error={errors.AnswerTemplate?.message}
-                   />
+                   /> */}
                   </div>
                  </div>
                </div>

@@ -17,7 +17,7 @@ export const examMaterialSchema = z.object({
       Questions: z.array(questionSchema).min(1, 'Phải có ít nhất 1 câu hỏi'),
       Question: z.instanceof(File, { error: 'File câu hỏi không được để trống' }).refine((file) => file.type === DOCX_MIME, 'File câu hỏi chỉ được upload dạng word'),
       AnswerRubric: z.instanceof(File, { error: 'File rubric không được để trống' }),
-      AnswerTemplate: z.instanceof(File, { error: 'File answer không được để trống' }).refine((file) => file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'File anser chỉ được upload dạng word'),
+      // AnswerTemplate: z.instanceof(File, { error: 'File answer không được để trống' }).refine((file) => file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'File anser chỉ được upload dạng word'),
 })
 
 const emptyQuestion = { title: '', content: '', point: '' }
@@ -50,7 +50,7 @@ export default function useUploadExamMaterialV2() {
       })
     formData.append('Question', values.Question)
     formData.append('AnswerRubric', values.AnswerRubric)
-    formData.append('AnswerTemplate', values.AnswerTemplate)
+    // formData.append('AnswerTemplate', values.AnswerTemplate)
     for (const [key, value] of formData.entries()) {
        console.log(key, value);
       }
@@ -87,8 +87,8 @@ export default function useUploadExamMaterialV2() {
       setValue('Question', file as File, { shouldValidate: true }),
     setRubricFile: (file: File | null) =>
       setValue('AnswerRubric', file as File, { shouldValidate: true }),
-    setAnswerTemplateFile: (file: File | null) =>
-      setValue('AnswerTemplate', file as File, { shouldValidate: true }),
+    // setAnswerTemplateFile: (file: File | null) =>
+    //   setValue('AnswerTemplate', file as File, { shouldValidate: true }),
   }
   }
 

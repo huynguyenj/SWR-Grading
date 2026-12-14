@@ -8,11 +8,11 @@ import { questionSchema } from "./useUploadExamMaterial"
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
 export const examMaterialSchema = z.object({
-      Description: z.string(),
+      // Description: z.string(),
       Questions: z.array(questionSchema).min(1, 'Phải có ít nhất 1 câu hỏi'),
       Question: z.instanceof(File, { error: 'File câu hỏi không được để trống' }).refine((file) => file.type === DOCX_MIME, 'File câu hỏi chỉ được upload dạng word'),
       AnswerRubric: z.instanceof(File, { error: 'File rubric không được để trống' }),
-      AnswerTemplate: z.instanceof(File, { error: 'File answer không được để trống' }).refine((file) => file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'File anser chỉ được upload dạng word'),
+      // AnswerTemplate: z.instanceof(File, { error: 'File answer không được để trống' }).refine((file) => file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'File anser chỉ được upload dạng word'),
 })
 
 const multipleExamMaterialSchema = z.object({
@@ -62,10 +62,10 @@ export default function useUploadMultipleExamMaterialsV2() {
       formData.append('ExaminationId', values.ExaminationId)
       values.Materials.forEach(
       (material, materialIndex) => {
-            formData.append(
-                  `Materials[${materialIndex}].Description`,
-                  material.Description,
-            )
+            // formData.append(
+            //       `Materials[${materialIndex}].Description`,
+            //       material.Description,
+            // )
 
             material.Questions.forEach(
                   (question, questionIndex) => {
@@ -96,10 +96,10 @@ export default function useUploadMultipleExamMaterialsV2() {
                   material.AnswerRubric,
             )
 
-            formData.append(
-                  `Materials[${materialIndex}].AnswerTemplate`,
-                  material.AnswerTemplate,
-            )
+            // formData.append(
+            //       `Materials[${materialIndex}].AnswerTemplate`,
+            //       material.AnswerTemplate,
+            // )
       },
       )
       const response = await execute({
@@ -153,16 +153,16 @@ export default function useUploadMultipleExamMaterialsV2() {
           shouldValidate: true,
         }
       ),
-    setMaterialAnswerTemplateFile: (
-      index: number,
-      file: File | null
-    ) =>
-      setValue(
-        `Materials.${index}.AnswerTemplate`,
-        file as File,
-        {
-          shouldValidate: true,
-        }
-      ),
+    // setMaterialAnswerTemplateFile: (
+    //   index: number,
+    //   file: File | null
+    // ) =>
+    //   setValue(
+    //     `Materials.${index}.AnswerTemplate`,
+    //     file as File,
+    //     {
+    //       shouldValidate: true,
+    //     }
+    //   ),
   }
 }
