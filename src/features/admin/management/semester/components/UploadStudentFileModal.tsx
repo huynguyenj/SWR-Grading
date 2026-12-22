@@ -7,6 +7,7 @@ import type { SemesterType } from '../types/semester'
 import useUploadStudentFile, {
   type UploadStudentFileType,
 } from '../hooks/useUploadStudentFile'
+import ImportStudentErrorTable from './ImportStudentErrorTable'
 
 interface UploadStudentFileModalProps {
   open: boolean
@@ -29,6 +30,7 @@ export default function UploadStudentFileModal({
     onSubmit,
     setFile,
     reset,
+    importResult,
   } = useUploadStudentFile({
     semesterId: semester?.semesterId ?? '',
     onRefresh,
@@ -145,6 +147,11 @@ export default function UploadStudentFileModal({
             </button>
           )}
         </div>
+
+        {/* Lỗi theo từng dòng do backend trả về */}
+        {importResult && importResult.errors.length > 0 && (
+          <ImportStudentErrorTable result={importResult} />
+        )}
 
         {/* Actions */}
         <div className="flex items-center justify-end gap-2 border-t border-border-default pt-4">

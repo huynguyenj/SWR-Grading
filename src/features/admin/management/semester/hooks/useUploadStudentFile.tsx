@@ -1,9 +1,12 @@
 
 import useApiCall from '@/hooks/useApiCall'
+import type { ApiResponseType } from '@/types/api.type'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'react-toastify'
 import z from 'zod'
+import type { ImportStudentResultType } from '../types/semester'
 
 const uploadStudentFileSchema = z.object({
   File: z
@@ -32,6 +35,8 @@ export default function useUploadStudentFile({
   onRefresh?: () => void
 }) {
   const { execute, loading } = useApiCall()
+  // Kết quả import khi backend trả lỗi theo từng dòng (IMPORT_COMPLETED_WITH_ERRORS)
+  const [importResult, setImportResult] = useState<ImportStudentResultType | null>(null)
 
   const {
     register,
@@ -52,6 +57,7 @@ export default function useUploadStudentFile({
   ): Promise<boolean> => {
     const formData = new FormData()
     formData.append('File', values.File)
+    setImportResult(null)
 
     const response = await execute({
       apiUrl: `semesters/${semesterId}/students/import-excel`,
@@ -61,7 +67,14 @@ export default function useUploadStudentFile({
     })
 
     if (response.error) {
-      toast.error(response.error.message || 'Import sinh viên thất bại')
+      // useApiCall trả về body lỗi của backend -> data chứa danh sách dòng bị lỗi
+      const result = (response.error as ApiResponseType<ImportStudentResultType | null> | undefined)?.data
+      if (result?.errors?.length) {
+        setImportResult(result)
+        // Một phần đã import thành công -> làm mới danh sách
+        if (result.successCount > 0) onRefresh?.()
+      }
+      toast.error(response.error.message || 'Upload sinh viên - giảng viên thất bại')
       return false
     }
 
@@ -77,11 +90,17 @@ export default function useUploadStudentFile({
     handleSubmit,
     watch,
     setValue,
-    reset,
+    reset: () => {
+      reset()
+      setImportResult(null)
+    },
     errors,
     loading,
     onSubmit,
+    importResult,
     setFile: (file: File | null) => {
+      // Chọn file khác thì ẩn lỗi của lần upload trước
+      setImportResult(null)
       setValue('File', file as File, {
         shouldValidate: true,
         shouldDirty: true,

@@ -35,17 +35,26 @@ export default function UpdateSemesterModal({
       reset({
         name: semester.name,
         semesterCode: semester.semesterCode,
-        startDate: semester.startDate,
-        endDate: semester.endDate
+        // input type="date" chỉ nhận dạng YYYY-MM-DD
+        startDate: semester.startDate?.slice(0, 10),
+        endDate: semester.endDate?.slice(0, 10),
+        // Nạp sẵn trạng thái hiện tại, nếu thiếu zod sẽ chặn submit
+        status: String(semester.status)
       })
       setSelectedSemesterId(semester.semesterId)
     }
   }, [open, semester])
 
   if (!open) return null
+
+  const handleFormSubmit = async (data: Parameters<typeof onSubmit>[0]) => {
+    const success = await onSubmit(data)
+    if (success) onClose()
+  }
+
   return (
     <Modal open={open} onClose={onClose} title="Cập nhật học kỳ">
-      <form onSubmit={handleSubmit(onSubmit)} className="px-5 py-4 space-y-4">
+      <form onSubmit={handleSubmit(handleFormSubmit)} className="px-5 py-4 space-y-4">
         <div>
           <label className="block text-sm font-medium text-text-primary mb-1.5">
             Tên học kỳ
@@ -80,6 +89,9 @@ export default function UpdateSemesterModal({
               type="date"
               className="w-full rounded-md border border-border-default bg-bg-primary px-3 py-2 text-sm text-text-primary outline-none focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/15"
             />
+            {errors.startDate && (
+              <span className="text-xs text-danger">Ngày bắt đầu không hợp lệ</span>
+            )}
           </div>
           <div>
             <label className="block text-sm font-medium text-text-primary mb-1.5">
@@ -90,6 +102,11 @@ export default function UpdateSemesterModal({
               type="date"
               className="w-full rounded-md border border-border-default bg-bg-primary px-3 py-2 text-sm text-text-primary outline-none focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/15"
             />
+            {errors.endDate && (
+              <span className="text-xs text-danger">
+                {errors.endDate.type === 'invalid_type' ? 'Ngày kết thúc không hợp lệ' : errors.endDate.message}
+              </span>
+            )}
           </div>
         </div>
             {/* Status filter */}
@@ -101,6 +118,7 @@ export default function UpdateSemesterModal({
             name='status'
             render={({ field }) => (
             <select
+                  value={field.value ?? ''}
                   onChange={field.onChange}
                   className="rounded-md border border-border-default bg-bg-primary px-3 py-2 text-sm text-text-primary outline-none focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/15"
             >
@@ -112,6 +130,9 @@ export default function UpdateSemesterModal({
             </select>
             )}
         />
+        {errors.status && (
+          <span className="block text-xs text-danger">{errors.status.message}</span>
+        )}
         <div className="flex items-center justify-end gap-2 pt-2">
           <Button
             type="button"
@@ -124,6 +145,7 @@ export default function UpdateSemesterModal({
             type="submit"
             variant='default'
             className='disabled:bg-bg-muted text-text-primary'
+            disabled={loading}
           >
             {loading ? 'Đang cập nhật...' : 'Cập nhật'}
           </Button>
