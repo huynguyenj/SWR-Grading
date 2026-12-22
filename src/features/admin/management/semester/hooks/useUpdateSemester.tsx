@@ -10,7 +10,7 @@ const semesterSchema = z.object({
    name: z.string().min(1, 'Tên học kì không được để trống'),
    startDate: z.coerce.date(),
    endDate: z.coerce.date(),
-   status: z.string()
+   status: z.string({ error: 'Vui lòng chọn trạng thái' })
 }).refine((data) => data.endDate > data.startDate, {
       error: 'Ngày kết thúc phải lớn hơn ngày bắt đầu',
       path: ['endDate']
@@ -22,7 +22,8 @@ export default function useUpdateSemester({ onRefresh }: { onRefresh: () => void
   const { execute, loading } = useApiCall()
   const { register, handleSubmit, formState: { errors }, reset, control } = useForm<UpdateSemesterInput, unknown, UpdateSemesterType>({ resolver: zodResolver(semesterSchema) })
   const [selectedSemesterId, setSelectedSemesterId] = useState('')  
-  const onSubmit = async (updateSemesterForm: UpdateSemesterType) => {
+  /** Trả về true nếu cập nhật thành công */
+  const onSubmit = async (updateSemesterForm: UpdateSemesterType): Promise<boolean> => {
       const body = {
             semesterCode: updateSemesterForm.semesterCode,
             name: updateSemesterForm.name,
@@ -30,15 +31,19 @@ export default function useUpdateSemester({ onRefresh }: { onRefresh: () => void
             endDate: updateSemesterForm.endDate.toISOString().split('T')[0],
             status: Number(updateSemesterForm.status)
       }
-      console.log(body);      
-      await execute({
+      const response = await execute({
             apiUrl: `/semesters/${selectedSemesterId}`,
             method: 'put',
             type: 'private',
             body: body
       })
+      if (response.error) {
+            toast.error(response.error.message)
+            return false
+      }
       onRefresh()
       toast.success('Cập nhật học kì thành công')
+      return true
   }
   return { updateRegister: register, handleSubmit, errors, loading, onSubmit, reset, control, setSelectedSemesterId }
 }

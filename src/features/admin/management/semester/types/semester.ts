@@ -21,3 +21,19 @@ export interface SemesterDetailType extends SemesterType {
   paperSets: PaperSetType[]
   examinations: ExaminationType[]
 }
+
+export interface ImportStudentErrorRow {
+  rowIndex: number
+  studentCode: string | null
+  staffCode: string | null
+  reason: string
+}
+
+export interface ImportStudentResultType {
+  isPreview: boolean
+  totalRows: number
+  successCount: number
+  failureCount: number
+  errors: ImportStudentErrorRow[]
+  importedStudents: unknown[]
+}
