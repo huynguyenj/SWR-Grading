@@ -8,7 +8,8 @@ import { FiAlertTriangle } from 'react-icons/fi'
 interface ConfirmDeletePaperSetModalProps {
   onClose: () => void
   onRefresh: () => void
-  paperSet: PaperSetType | null
+  /** Chỉ cần id + code => nhận được cả PaperSetType lẫn bộ đề trong detail kỳ thi */
+  paperSet: Pick<PaperSetType, 'paperSetId' | 'paperSetCode'> | null
 }
 
 export default function ConfirmDeletePaperSetModal({
