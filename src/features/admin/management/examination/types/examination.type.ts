@@ -1,4 +1,4 @@
-import type { PaperSetType } from "@/features/lecturer/examination_materials/types/exam_material.type"
+import type { PaperSetStatus } from "@/features/lecturer/examination_materials/types/exam_material.type"
 
 /** Exam Status từ BE: Draft=0, Ongoing=1, Closed=2, Completed=3, Cancelled=4 */
 export type ExaminationStatus = 0 | 1 | 2 | 3 | 4
@@ -47,8 +47,40 @@ export interface ExaminationType {
   paperSetId: string
 }
 
-export interface ExaminationDetailType extends ExaminationType {
-  paperSets: PaperSetType[]
+/** Bộ đề trả về trong detail kỳ thi (GET examinations/{id}) */
+export interface ExaminationPaperSetType {
+  paperSetId: string
+  paperSetCode: string
+  description: string
+  totalQuestions: number
+  status: PaperSetStatus
+  examinationId: string | null
+  createById: string
+  lecturerName: string
+  lecturerCode: string
+  createdDate: string
+  updatedDate: string
+}
+
+/** Detail kỳ thi (GET examinations/{id}) */
+export interface ExaminationDetailType {
+  examinationId: string
+  examinationCode: string
+  name: string
+  examinationType: ExaminationKind
+  startDate: string // "YYYY-MM-DD"
+  endDate: string
+  note: string | null
+  createdDay: string // ISO date
+  updatedDay: string
+  status: ExaminationStatus
+  semesterId: string
+  paperSetIds: string[]
+  givenFileId: string | null
+  givenFileName: string | null
+  givenFileVersion: number | null
+  givenFileLocksOn: string | null // "YYYY-MM-DD"
+  paperSets: ExaminationPaperSetType[]
 }
 
 /** "08:00:00" -> "08:00" */

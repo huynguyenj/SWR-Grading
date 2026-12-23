@@ -3,6 +3,7 @@ import { FiUpload, FiX, FiFileText } from 'react-icons/fi'
 
 import Modal from '@/components/ui/modal'
 import Button from '@/components/ui/button'
+import ExcelPreview from '@/components/ui/ExcelPreview'
 import useUploadMonitorInformationFile, { type UploadMonitorFileType } from '../hooks/useUploadMonitorInforFile'
 
 
@@ -51,7 +52,7 @@ export default function UploadMonitorInfoFileModal({
       open={open}
       onClose={handleClose}
       title="Upload danh sách giám khảo"
-      maxWidth="lg"
+      maxWidth="2xl"
     >
       <form
         onSubmit={handleSubmit(handleUpload)}
@@ -125,6 +126,9 @@ export default function UploadMonitorInfoFileModal({
             </button>
           )}
         </div>
+
+        {/* Xem trước nội dung file, chỉ khi file hợp lệ */}
+        {selectedFile && !errors.File && <ExcelPreview file={selectedFile} />}
 
         {/* Actions */}
         <div className="flex items-center justify-end gap-2 border-t border-border-default pt-4">
