@@ -9,6 +9,7 @@ import ExamSessionStatusBadge from './ExaminationBadge'
 
 import {
   EXAMINATION_KIND_LABEL,
+  type ExaminationPaperSetType,
   type ExaminationType,
 } from '../types/examination.type'
 
@@ -22,7 +23,6 @@ import { useAuthStore } from '@/features/authentication/store/auth-store'
 import useGetPaperSetQuestions from '@/features/lecturer/examination_materials/hooks/useGetPaperSetQuestions'
 import ViewPaperSetQuestionsModal from '@/features/lecturer/examination_materials/components/ViewPaperSetQuestionsModal'
 
-import type { PaperSetType } from '@/features/lecturer/examination_materials/types/exam_material.type'
 
 interface ViewExamSessionModalProps {
   session: ExaminationType | null
@@ -53,18 +53,18 @@ export default function ViewExaminationModal({
 
   // Paper Set đang được xem câu hỏi
   const [selectedPaperSet, setSelectedPaperSet] =
-    useState<PaperSetType | null>(null)
+    useState<ExaminationPaperSetType | null>(null)
 
   const [selectedPaperSetCode, setSelectedPaperSetCode] =
     useState<string | undefined>()
 
   // Paper Set đang được xác nhận xóa
   const [selectedDeletePaperSet, setSelectedDeletePaperSet] =
-    useState<PaperSetType | null>(null)
+    useState<ExaminationPaperSetType | null>(null)
 
   // Mở modal xem câu hỏi
   const handleViewQuestions = async (
-    paperSet: PaperSetType,
+    paperSet: ExaminationPaperSetType,
     paperSetCode: string,
   ) => {
     setSelectedPaperSet(paperSet)

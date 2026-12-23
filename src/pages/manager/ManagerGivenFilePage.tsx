@@ -5,6 +5,7 @@ import Button from '@/components/ui/button'
 import Loading_Circle from '@/components/ui/loading_circle'
 import Tabs from '@/components/ui/tabs'
 import { EXAMINATION_STATUS_LABEL } from '@/features/admin/management/examination/types/examination.type'
+import SemesterSelect from '@/features/admin/management/semester/components/SemesterSelect'
 import ChangeExaminationGivenFileModal from '@/features/manager/given_file/components/ChangeExaminationGivenFileModal'
 import ConfirmSetCurrentModal from '@/features/manager/given_file/components/ConfirmSetCurrentModal'
 import CurrentGivenFileCard from '@/features/manager/given_file/components/CurrentGivenFileCard'
@@ -210,7 +211,7 @@ export default function ManagerGivenFilePage() {
       />
 
       {/* Filters */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-end gap-2">
         <input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
@@ -219,22 +220,15 @@ export default function ManagerGivenFilePage() {
           className="w-full max-w-sm rounded-md border border-border-default bg-bg-primary px-3 py-2 text-sm text-text-primary outline-none focus:border-brand-orange"
         />
 
-        {tab === 'exams' && (
-          <select
-            value={semesterId}
-            onChange={(event) => setSemesterId(event.target.value)}
-            aria-label="Học kỳ"
-            className="rounded-md border border-border-default bg-bg-primary px-3 py-2 text-sm text-text-primary outline-none focus:border-brand-orange"
-          >
-            <option value="">Tất cả học kỳ</option>
-
-            {semesters.map((semester) => (
-              <option key={semester.semesterId} value={semester.semesterId}>
-                {semester.semesterCode}
-              </option>
-            ))}
-          </select>
-        )}
+        {/* Ẩn bằng CSS thay vì unmount: SemesterSelect tự giữ nhãn học kỳ đã chọn,
+            unmount khi đổi tab sẽ làm mất nhãn trong khi bộ lọc vẫn còn */}
+        <div className={tab === 'exams' ? 'contents' : 'hidden'}>
+          <SemesterSelect
+            // SemesterSelect dùng 'all' cho "Tất cả học kỳ", page dùng chuỗi rỗng
+            value={semesterId || 'all'}
+            onChange={(id) => setSemesterId(id === 'all' ? '' : id)}
+          />
+        </div>
       </div>
 
       {tab === 'versions' ? (

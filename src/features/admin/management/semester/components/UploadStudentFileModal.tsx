@@ -3,6 +3,7 @@ import { FiUpload, FiX, FiFileText } from 'react-icons/fi'
 
 import Modal from '@/components/ui/modal'
 import Button from '@/components/ui/button'
+import ExcelPreview from '@/components/ui/ExcelPreview'
 import type { SemesterType } from '../types/semester'
 import useUploadStudentFile, {
   type UploadStudentFileType,
@@ -58,7 +59,7 @@ export default function UploadStudentFileModal({
       open={open}
       onClose={handleClose}
       title="Upload danh sách sinh viên - giảng viên"
-      maxWidth="lg"
+      maxWidth="2xl"
     >
       <form
         onSubmit={handleSubmit(handleUpload)}
@@ -147,6 +148,9 @@ export default function UploadStudentFileModal({
             </button>
           )}
         </div>
+
+        {/* Xem trước nội dung file, chỉ khi file hợp lệ */}
+        {selectedFile && !errors.File && <ExcelPreview file={selectedFile} />}
 
         {/* Lỗi theo từng dòng do backend trả về */}
         {importResult && importResult.errors.length > 0 && (

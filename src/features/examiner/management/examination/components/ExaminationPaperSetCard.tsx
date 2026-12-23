@@ -1,16 +1,16 @@
 
 import PaperSetStatusBadge from '@/features/lecturer/examination_materials/components/PaperSetStatusBadge'
-import type { PaperSetType } from '@/features/lecturer/examination_materials/types/exam_material.type'
+import type { ExaminationPaperSetType } from '@/features/admin/management/examination/types/examination.type'
 import { formatDate } from '@/utils/format'
 import { FiBookOpen, FiFileText, FiUser, FiTrash2, FiEye } from 'react-icons/fi'
 import Button from '@/components/ui/button'
 
 interface ExaminationPaperSetCardProps {
-  paperSet: PaperSetType
+  paperSet: ExaminationPaperSetType
   canDelete: boolean
-  onDelete: (paperSet: PaperSetType) => void
+  onDelete: (paperSet: ExaminationPaperSetType) => void
   isOwner: boolean
-  onViewQuestion: (paperSet: PaperSetType, paperSetCode: string) => void
+  onViewQuestion: (paperSet: ExaminationPaperSetType, paperSetCode: string) => void
 }
 
 export default function ExaminationPaperSetCard({
