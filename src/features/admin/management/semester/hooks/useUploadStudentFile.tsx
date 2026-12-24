@@ -1,6 +1,6 @@
 
 import useApiCall from '@/hooks/useApiCall'
-import type { ApiResponseType } from '@/types/api.type'
+import type { ApiErrorResponseType } from '@/types/api.type'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -68,7 +68,7 @@ export default function useUploadStudentFile({
 
     if (response.error) {
       // useApiCall trả về body lỗi của backend -> data chứa danh sách dòng bị lỗi
-      const result = (response.error as ApiResponseType<ImportStudentResultType | null> | undefined)?.data
+      const result = (response.error as ApiErrorResponseType<ImportStudentResultType>).data
       if (result?.errors?.length) {
         setImportResult(result)
         // Một phần đã import thành công -> làm mới danh sách
