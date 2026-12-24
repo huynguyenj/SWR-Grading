@@ -41,7 +41,6 @@ export interface ExaminationType {
   startTime: string // "HH:mm:ss"
   durationMinutes: number
   beforeTimeMinutes: number
-  note: string
   status: ExaminationStatus
   semesterId: string
   paperSetId: string
@@ -70,7 +69,6 @@ export interface ExaminationDetailType {
   examinationType: ExaminationKind
   startDate: string // "YYYY-MM-DD"
   endDate: string
-  note: string | null
   createdDay: string // ISO date
   updatedDay: string
   status: ExaminationStatus

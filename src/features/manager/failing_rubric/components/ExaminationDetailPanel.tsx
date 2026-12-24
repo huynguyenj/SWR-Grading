@@ -58,13 +58,6 @@ export default function ExaminationDetailPanel({ examinationDetail, loading }: E
         ))}
       </dl>
 
-      {examinationDetail.note && (
-        <div className="text-sm">
-          <p className="text-xs font-medium text-text-muted">Ghi chú</p>
-          <p className="mt-0.5 whitespace-pre-wrap text-text-secondary">{examinationDetail.note}</p>
-        </div>
-      )}
-
       <div className="text-sm">
         <p className="text-xs font-medium text-text-muted">Bộ đề ({paperSets.length})</p>
         {paperSets.length === 0 ? (

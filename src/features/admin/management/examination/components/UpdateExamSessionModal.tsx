@@ -36,13 +36,15 @@ export default function UpdateExaminationModal({
     if (!examination) return
     reset({
       name: examination.name,
-      note: examination.note,
       semesterId: examination.semesterId,
-      startDate: examination.startDate,
+      // input type="date" cần đúng dạng "YYYY-MM-DD"
+      startDate: examination.startDate?.slice(0, 10) ?? '',
+      endDate: examination.endDate?.slice(0, 10) ?? '',
       examinationType: examination.examinationType.toString(),
       status: examination.status.toString()
     })
   }, [examination, reset])
+
   async function handleFormSubmit(data: UpdateExaminationType) {
     console.log(data);
     
@@ -150,6 +152,19 @@ export default function UpdateExaminationModal({
                 <p className="mt-1 text-xs text-danger">{errors.startDate.message}</p>
               )}
             </div>
+            <div>
+              <label className="block text-sm font-medium text-text-primary mb-1.5">
+                Ngày kết thúc
+              </label>
+              <input
+                type="date"
+                {...register('endDate')}
+                className="w-full rounded-md border border-border-default bg-bg-primary px-3 py-2 text-sm text-text-primary outline-none focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/15"
+              />
+              {errors.endDate && (
+                <p className="mt-1 text-xs text-danger">{errors.endDate.message}</p>
+              )}
+            </div>
             {/* <div>
               <label className="block text-sm font-medium text-text-primary mb-1.5">
                 Giờ bắt đầu
@@ -188,18 +203,6 @@ export default function UpdateExaminationModal({
               </p>
             </div>
           </div> */}
-        </section>
-
-        {/* ===== Ghi chú ===== */}
-        <section className="space-y-3">
-          <h3 className="text-sm font-semibold text-text-primary">Ghi chú</h3>
-          <textarea
-            {...register('note')}
-            rows={3}
-            placeholder="VD: Thí sinh cần có mặt trước 15 phút, mang theo thẻ sinh viên..."
-            className="w-full rounded-md border border-border-default bg-bg-primary px-3 py-2 text-sm text-text-primary placeholder:text-text-muted outline-none focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/15 resize-none"
-          />
-          {errors.note && <p className="mt-1 text-xs text-danger">{errors.note.message}</p>}
         </section>
 
         <div className="flex items-center justify-end gap-2 border-t border-border-default pt-4">

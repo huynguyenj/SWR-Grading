@@ -11,8 +11,6 @@ const examinationSchema = z.object({
 
   endDate: z.string().min(1, 'Ngày kết thúc không được để trống'),
 
-  note: z.string().optional(),
-
   semesterId: z.string().min(1, 'Vui lòng chọn học kỳ'),
 
   paperSetIds: z.array(z.string()).default([]).nullable(),
@@ -38,7 +36,6 @@ export default function useCreateExamination({ onRefresh }: { onRefresh: () => v
     defaultValues: {
       name: '',
       startDate: '',
-      note: '',
       semesterId: '',
     },
   })
@@ -49,7 +46,6 @@ export default function useCreateExamination({ onRefresh }: { onRefresh: () => v
       examinationType: Number(createExaminationForm.examinationType),
       startDate: createExaminationForm.startDate,
       endDate: createExaminationForm.endDate,
-      note: createExaminationForm.note ?? '',
       status: 0,
       semesterId: createExaminationForm.semesterId,
       paperSetId: [],

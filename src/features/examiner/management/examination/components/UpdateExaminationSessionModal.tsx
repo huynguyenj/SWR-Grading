@@ -15,7 +15,7 @@ const SESSION_STATUS_LABEL: Record<
   string
 > = {
   0: 'Cấu hình',
-  1: 'Hoàn thành',
+  1: 'Bắt đầu',
   2: 'Kết thúc',
   3: 'Đã hủy',
 }
