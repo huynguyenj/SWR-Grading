@@ -147,18 +147,6 @@ export default function CreateExaminationModal({
           </div> */}
         </section>
 
-        {/* ===== Ghi chú ===== */}
-        <section className="space-y-3">
-          <h3 className="text-sm font-semibold text-text-primary">Ghi chú</h3>
-          <textarea
-            {...register('note')}
-            rows={3}
-            placeholder="VD: Thí sinh cần có mặt trước 15 phút, mang theo thẻ sinh viên..."
-            className="w-full rounded-md border border-border-default bg-bg-primary px-3 py-2 text-sm text-text-primary placeholder:text-text-muted outline-none focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/15 resize-none"
-          />
-          {errors.note && <p className="mt-1 text-xs text-danger">{errors.note.message}</p>}
-        </section>
-
         <div className="flex items-center justify-end gap-2 border-t border-border-default pt-4">
           <Button type="button" onClick={onClose} variant="basic">
             Hủy

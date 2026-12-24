@@ -5,7 +5,7 @@ import Button from '@/components/ui/button'
 import Pagination from '@/components/ui/pagination'
 import useGetExaminationSessionList from '@/features/admin/management/examination/hooks/useGetExaminationSessionList'
 import ExaminationSessionTable from '@/features/examiner/management/examination/components/ExaminationSessionTable'
-import ExaminationSessionDetailModal from '@/features/manager/examination_session/components/ManagerExamSessionDetailModal'
+import ExaminerExamSessionDetailModal from '@/features/examiner/management/examination/components/ExaminerExamSessionDetailModal'
 import CreateExaminationSessionModal from '@/features/examiner/management/examination/components/CreateExaminationSessionModal'
 import UpdateExaminationSessionModal from '@/features/examiner/management/examination/components/UpdateExaminationSessionModal'
 import UploadStudentSubmissionModal from '@/features/examiner/management/examination/components/UploadStudentSubmissionModal'
@@ -132,10 +132,11 @@ const ExaminationSessionManagement = () => {
       )}
 
       {/* Detail modal */}
-      <ExaminationSessionDetailModal
+      <ExaminerExamSessionDetailModal
         session={selectedSession}
         isOpen={isDetailModalOpen}
         onClose={handleCloseModal}
+        onRefresh={refresh}
       />
 
       {/* Update modal */}

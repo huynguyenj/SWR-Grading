@@ -1,5 +1,5 @@
 import { apiPrivate, apiPublic } from '@/config/axiox.config'
-import type { ApiResponseType } from '@/types/api.type'
+import type { ApiErrorResponseType, ApiResponseType } from '@/types/api.type'
 import { useState } from 'react'
 
 type UseApiCallType = {
@@ -47,7 +47,7 @@ export default function useApiCall<T>() {
       console.log(error);
       data = null as unknown as T
       success = false
-      errorResponse = error as ApiResponseType<null>
+      errorResponse = error as ApiErrorResponseType
     } finally {
       setLoading(false)
     }

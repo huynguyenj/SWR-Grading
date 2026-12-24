@@ -1,6 +1,6 @@
 
 import { useState } from 'react'
-import { FiCalendar, FiFileText } from 'react-icons/fi'
+import { FiCalendar, FiDownload, FiFileText, FiLoader, FiLock, FiPaperclip } from 'react-icons/fi'
 import Modal from '@/components/ui/modal'
 import Button from '@/components/ui/button'
 import { formatDate } from '@/utils/format'
@@ -14,6 +14,7 @@ import {
 } from '../types/examination.type'
 
 import useGetExaminationDetail from '../hooks/useGetExaminationDetail'
+import useDownloadExaminationGivenFile from '../hooks/useDownloadExaminationGivenFile'
 
 import ExaminationPaperSetCard from '@/features/examiner/management/examination/components/ExaminationPaperSetCard'
 import ConfirmDeletePaperSetModal from '@/features/lecturer/examination_materials/components/ConfirmDeletePaperSetModal'
@@ -42,6 +43,9 @@ export default function ViewExaminationModal({
   })
 
   const detail = examinationDetail
+
+  const { handleDownload: handleDownloadGivenFile, downloading: downloadingGivenFile } =
+    useDownloadExaminationGivenFile()
 
   // Hook lấy câu hỏi Paper Set
   const {
@@ -176,6 +180,70 @@ export default function ViewExaminationModal({
                   </div>
                 </section>
 
+                {/* Given file */}
+                <section className="space-y-3">
+                  <h3 className="text-sm font-semibold text-text-primary">
+                    Given file
+                  </h3>
+
+                  {detail.givenFileId ? (
+                    <div className="flex items-center gap-3 rounded-lg border border-border-default bg-bg-surface p-4">
+                    <div className="grid min-w-0 flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <FiPaperclip className="h-4 w-4 shrink-0 text-text-muted" />
+
+                        <div className="min-w-0">
+                          <p className="text-xs text-text-muted">Tên file</p>
+                          <p className="truncate text-sm font-medium text-text-primary">
+                            {detail.givenFileName || '—'}
+                            {detail.givenFileVersion != null && (
+                              <span className="ml-1.5 rounded-full bg-brand-orange/10 px-2 py-0.5 text-xs font-semibold text-brand-orange">
+                                v{detail.givenFileVersion}
+                              </span>
+                            )}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <FiLock className="h-4 w-4 shrink-0 text-text-muted" />
+
+                        <div>
+                          <p className="text-xs text-text-muted">Khoá given file</p>
+                          <p className="text-sm font-medium text-text-primary">
+                            {detail.givenFileLocksOn ? formatDate(detail.givenFileLocksOn) : '—'}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <Button
+                      variant="brand"
+                      className="shrink-0 p-1.5"
+                      aria-label={downloadingGivenFile ? 'Đang tải given file' : 'Tải given file'}
+                      title={downloadingGivenFile ? 'Đang tải...' : 'Tải xuống'}
+                      aria-busy={downloadingGivenFile}
+                      // Không dùng disabled để nút giữ màu, chỉ chặn bấm lặp khi đang tải
+                      onClick={() => {
+                        if (detail.givenFileId) {
+                          handleDownloadGivenFile(detail.givenFileId, detail.givenFileName)
+                        }
+                      }}
+                    >
+                      {downloadingGivenFile
+                        ? <FiLoader className="h-4 w-4 animate-spin" />
+                        : <FiDownload className="h-4 w-4" />}
+                    </Button>
+                    </div>
+                  ) : (
+                    <div className="rounded-lg border border-dashed border-border-strong py-6 text-center">
+                      <p className="text-sm text-text-muted">
+                        Kỳ thi này chưa được gán given file.
+                      </p>
+                    </div>
+                  )}
+                </section>
+
                 {/* Danh sách bộ đề thi */}
                 <section className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
@@ -223,23 +291,6 @@ export default function ViewExaminationModal({
                         Đợt thi này chưa được gán bộ đề nào.
                       </p>
                     </div>
-                  )}
-                </section>
-
-                {/* Ghi chú */}
-                <section className="space-y-3">
-                  <h3 className="text-sm font-semibold text-text-primary">
-                    Ghi chú
-                  </h3>
-
-                  {detail.note ? (
-                    <p className="whitespace-pre-line rounded-lg bg-bg-muted/50 p-4 text-sm text-text-secondary">
-                      {detail.note}
-                    </p>
-                  ) : (
-                    <p className="text-sm text-text-muted">
-                      Không có ghi chú.
-                    </p>
                   )}
                 </section>
               </>
