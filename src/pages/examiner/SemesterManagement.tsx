@@ -6,6 +6,7 @@ import type { SortDirection, SortField } from '@/features/admin/management/semes
 import SemestersToolbar from '@/features/admin/management/semester/components/Semestertoolbar'
 import UpdateSemesterModal from '@/features/admin/management/semester/components/UpdateSemesterModal'
 import UploadStudentFileModal from '@/features/admin/management/semester/components/UploadStudentFileModal'
+import SemesterDetailModal from '@/features/admin/management/semester/components/SemesterDetailModal'
 import useGetSemester from '@/features/admin/management/semester/hooks/useGetSemester'
 import { type SemesterType, type SemesterStatus } from '@/features/admin/management/semester/types/semester'
 import { useMemo, useState } from 'react'
@@ -21,6 +22,7 @@ export default function SemestersManagementPage() {
   const [selectedSemester, setSelectedSemester] = useState<SemesterType>()
   const [deleteModalOpen, setDeleteModalOpen] = useState(false)
   const [uploadModalOpen, setUploadModalOpen] = useState(false)
+  const [detailModalOpen, setDetailModalOpen] = useState(false)
   const filteredSemesters = useMemo(() => {
     if (!semesterDataList) return
     let result = semesterDataList.items.filter((semester) => {
@@ -52,6 +54,10 @@ export default function SemestersManagementPage() {
   }
   const handleUploadModal = (semester: SemesterType) => {
     setUploadModalOpen(true)
+    setSelectedSemester(semester)
+  }
+  const handleDetailModal = (semester: SemesterType) => {
+    setDetailModalOpen(true)
     setSelectedSemester(semester)
   }
   return (
@@ -86,6 +92,7 @@ export default function SemestersManagementPage() {
         onSelected={handleOpenModalUpdate} 
         onDeleted={handleDeleteModalUpdate}
         onUpload={handleUploadModal}
+        onViewDetail={handleDetailModal}
         loading={loading}
       />
       <Pagination
@@ -117,6 +124,11 @@ export default function SemestersManagementPage() {
         onClose={() => setUploadModalOpen(false)}
         semester={selectedSemester}
         onRefresh={refresh}
+      />
+      <SemesterDetailModal
+        open={detailModalOpen}
+        onClose={() => setDetailModalOpen(false)}
+        semester={selectedSemester}
       />
     </div>
   )
