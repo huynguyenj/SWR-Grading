@@ -22,6 +22,16 @@ export interface SemesterDetailType extends SemesterType {
   examinations: ExaminationType[]
 }
 
+/** Sinh viên thuộc học kỳ (GET semesters/{id}/students) */
+export interface SemesterStudentType {
+  studentId: string
+  semesterId: string
+  studentCode: string
+  fullName: string
+  lecturerName: string | null
+  lecturerCode: string | null
+}
+
 export interface ImportStudentErrorRow {
   rowIndex: number
   studentCode: string | null
