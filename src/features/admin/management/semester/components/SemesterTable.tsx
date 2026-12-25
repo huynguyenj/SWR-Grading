@@ -1,4 +1,4 @@
-import { FiCalendar, FiEdit2, FiTrash, FiUpload } from 'react-icons/fi'
+import { FiCalendar, FiEdit2, FiEye, FiTrash, FiUpload } from 'react-icons/fi'
 import SemesterStatusBadge from './SemesterBadge'
 import Button from '@/components/ui/button'
 import { formatDate } from '@/utils/format'
@@ -10,11 +10,12 @@ interface SemestersTableProps {
   onSelected: (semester: SemesterType) => void
   onDeleted: (semester: SemesterType) => void
   onUpload: (semester: SemesterType) => void
+  onViewDetail: (semester: SemesterType) => void
   loading: boolean
 }
 
 
-export default function SemestersTable({ semesters, loading, onSelected, onDeleted, onUpload }: SemestersTableProps) {
+export default function SemestersTable({ semesters, loading, onSelected, onDeleted, onUpload, onViewDetail }: SemestersTableProps) {
   if (loading) {
     return <Loading_Circle/>
   }
@@ -71,13 +72,15 @@ export default function SemestersTable({ semesters, loading, onSelected, onDelet
               </td>
               <td className="px-4 py-3">
                 <div className="flex items-center justify-end gap-1">
-                  {/* <Button
+                  <Button
                     variant='basic'
+                    onClick={() => onViewDetail(semester)}
                     className="rounded-md p-1.5 text-text-muted hover:bg-bg-muted hover:text-text-primary transition-colors"
                     aria-label="Xem chi tiết"
+                    title="Xem chi tiết"
                   >
                     <FiEye className="w-4 h-4" />
-                  </Button> */}
+                  </Button>
                   <Button
                     aria-label='Upload file sinh viên'
                     onClick={() => onUpload(semester)}
