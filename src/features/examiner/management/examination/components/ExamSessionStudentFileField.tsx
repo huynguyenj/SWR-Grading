@@ -1,5 +1,9 @@
-import { FiUpload, FiX } from 'react-icons/fi'
+import { FiDownload, FiUpload, FiX } from 'react-icons/fi'
 import ExcelPreview from '@/components/ui/ExcelPreview'
+import { downloadExcelTemplate } from '@/utils/excel'
+
+/** Cấu trúc file upload: dòng tiêu đề + 1 dòng ví dụ */
+const STUDENT_TEMPLATE_ROWS = [['StudentCode'], ['SE192053']]
 
 interface ExamSessionStudentFileFieldProps {
   selectedFile?: File | null
@@ -15,9 +19,23 @@ export default function ExamSessionStudentFileField({
 }: ExamSessionStudentFileFieldProps) {
   return (
     <div>
-      <label className="mb-1.5 block text-sm font-medium text-text-primary">
-        File sinh viên tham gia đợt thi <span className="text-danger">*</span>
-      </label>
+      <div className="mb-1.5 flex items-center justify-between gap-2">
+        <label className="block text-sm font-medium text-text-primary">
+          File sinh viên tham gia đợt thi <span className="text-danger">*</span>
+        </label>
+
+        {/* File mẫu: 1 cột StudentCode */}
+        <button
+          type="button"
+          onClick={() =>
+            downloadExcelTemplate(STUDENT_TEMPLATE_ROWS, 'Exam_session_student_template', 'Students')
+          }
+          className="flex items-center gap-1 text-xs font-medium text-brand-orange hover:underline"
+        >
+          <FiDownload className="h-3.5 w-3.5" />
+          Tải file mẫu
+        </button>
+      </div>
 
       <label className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-border-default bg-bg-muted/30 px-4 py-6 transition-colors hover:border-brand-orange">
         {selectedFile ? (
