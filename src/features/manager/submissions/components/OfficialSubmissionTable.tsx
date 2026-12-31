@@ -7,7 +7,31 @@ import {
 
 import { formatDate } from '@/utils/format'
 import Loading_Circle from '@/components/ui/loading_circle'
+import { cn } from '@/utils/cn'
 import type { OfficialSubmission } from '../types/official_submission'
+import { EVALUATION_TYPE_CLASS, EVALUATION_TYPE_LABEL } from '../const/official_submission.const'
+
+/** Loại chấm của lần chấm chính thức + số lần chấm */
+function OfficialSubmissionGraderMeta({ submission }: { submission: OfficialSubmission }) {
+  const histories = submission.histories ?? []
+  const officialHistory = histories.find((history) => history.historyId === submission.historyId)
+
+  return (
+    <div className="mt-1 flex items-center gap-1.5">
+      {officialHistory && (
+        <span
+          className={cn(
+            'rounded-full px-2 py-0.5 text-[11px] font-medium',
+            EVALUATION_TYPE_CLASS[officialHistory.evaluationType],
+          )}
+        >
+          {EVALUATION_TYPE_LABEL[officialHistory.evaluationType] ?? officialHistory.evaluationTypeName}
+        </span>
+      )}
+      <span className="whitespace-nowrap text-[11px] text-text-muted">{histories.length} lần chấm</span>
+    </div>
+  )
+}
 
 interface OfficialSubmissionTableProps {
   submissions?: OfficialSubmission[]
@@ -144,6 +168,7 @@ export default function OfficialSubmissionTable({
                 <p className="max-w-40 truncate text-text-secondary">
                   {submission.gradedBy || '—'}
                 </p>
+                <OfficialSubmissionGraderMeta submission={submission} />
               </td>
 
               {/* Graded date */}

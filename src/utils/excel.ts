@@ -45,6 +45,22 @@ function formatExcelCell(value: unknown): string {
   return String(value)
 }
 
+/**
+ * Tạo và tải file Excel mẫu ngay ở client (không cần API).
+ * rows[0] là dòng tiêu đề, các dòng sau là dữ liệu ví dụ.
+ */
+export function downloadExcelTemplate(rows: (string | number)[][], fileName: string, sheetName = 'Sheet1') {
+  const worksheet = XLSX.utils.aoa_to_sheet(rows)
+  // Độ rộng cột theo nội dung dài nhất
+  worksheet['!cols'] = (rows[0] ?? []).map((_, columnIndex) => ({
+    wch: Math.max(...rows.map((row) => String(row[columnIndex] ?? '').length), 10) + 2,
+  }))
+
+  const workbook = XLSX.utils.book_new()
+  XLSX.utils.book_append_sheet(workbook, worksheet, sheetName)
+  XLSX.writeFile(workbook, fileName.endsWith('.xlsx') ? fileName : `${fileName}.xlsx`)
+}
+
 /** Đổi chỉ số cột (0, 1, 2...) sang tên cột Excel (A, B, C... AA) */
 export function toExcelColumnName(index: number) {
   return XLSX.utils.encode_col(index)
