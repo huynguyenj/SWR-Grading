@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { FiUser, FiAward, FiCalendar } from 'react-icons/fi'
 
 import Modal from '@/components/ui/modal'
@@ -5,7 +6,11 @@ import Button from '@/components/ui/button'
 import { cn } from '@/utils/cn'
 import { formatDate } from '@/utils/format'
 import type { OfficialSubmission } from '../types/official_submission'
-import { EVALUATION_TYPE_CLASS, EVALUATION_TYPE_LABEL } from '../const/official_submission.const'
+import {
+  EVALUATION_TYPE_CLASS,
+  EVALUATION_TYPE_LABEL,
+  HISTORY_STATUS_LABEL,
+} from '../const/official_submission.const'
 import OfficialSubmissionHistoryList from './OfficialSubmissionHistoryList'
 import OfficialSubmissionDetailList from './OfficialSubmissionDetailList'
 
@@ -27,15 +32,37 @@ export default function ViewOfficialSubmissionModal({
   submission,
   onClose,
 }: ViewOfficialSubmissionModalProps) {
+  const histories = submission?.histories ?? []
+
   // Lần chấm chính thức (để biết chấm bằng AI hay giảng viên)
-  const officialHistory = submission?.histories?.find(
-    (history) => history.historyId === submission.historyId,
-  )
+  const officialHistory = histories.find((history) => history.historyId === submission?.historyId)
+
+  // Lần chấm đang xem chi tiết — mặc định là lần chính thức
+  const [selectedHistoryId, setSelectedHistoryId] = useState<string | null>(null)
+  const selectedHistory =
+    histories.find((history) => history.historyId === selectedHistoryId) ?? officialHistory
+
+  // Lần chấm chưa có details (data cũ) -> dùng details chính thức của bài
+  const selectedDetails = selectedHistory?.details ?? submission?.details ?? []
+  const selectedSubtitle = selectedHistory
+    ? [
+        EVALUATION_TYPE_LABEL[selectedHistory.evaluationType] ?? selectedHistory.evaluationTypeName,
+        selectedHistory.createdBy,
+        HISTORY_STATUS_LABEL[selectedHistory.status] ?? selectedHistory.statusName,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : undefined
+
+  const handleClose = () => {
+    setSelectedHistoryId(null)
+    onClose()
+  }
 
   return (
     <Modal
       open={submission !== null}
-      onClose={onClose}
+      onClose={handleClose}
       title="Chi tiết bài thi chính thức"
       maxWidth="xl"
     >
@@ -122,16 +149,18 @@ export default function ViewOfficialSubmissionModal({
 
           {/* ===== Lịch sử chấm ===== */}
           <OfficialSubmissionHistoryList
-            histories={submission.histories ?? []}
+            histories={histories}
             officialHistoryId={submission.historyId}
+            selectedHistoryId={selectedHistory?.historyId ?? submission.historyId}
+            onSelect={setSelectedHistoryId}
           />
 
-          {/* ===== Chi tiết điểm từng câu ===== */}
-          <OfficialSubmissionDetailList details={submission.details ?? []} />
+          {/* ===== Chi tiết điểm từng câu của lần chấm đang chọn ===== */}
+          <OfficialSubmissionDetailList details={selectedDetails} subtitle={selectedSubtitle} />
 
           {/* ===== Footer ===== */}
           <div className="flex justify-end border-t border-border-default pt-4">
-            <Button variant="basic" onClick={onClose}>
+            <Button variant="basic" onClick={handleClose}>
               Đóng
             </Button>
           </div>

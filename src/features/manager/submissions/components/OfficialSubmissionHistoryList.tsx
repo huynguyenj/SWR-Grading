@@ -13,12 +13,17 @@ interface OfficialSubmissionHistoryListProps {
   histories: OfficialSubmissionHistory[]
   /** historyId của lần chấm chính thức -> được làm nổi bật */
   officialHistoryId: string
+  /** Lần chấm đang xem chi tiết */
+  selectedHistoryId: string
+  onSelect: (historyId: string) => void
 }
 
-/** Lịch sử các lần chấm của bài thi, sắp xếp theo vòng chấm */
+/** Lịch sử các lần chấm của bài thi, sắp xếp theo vòng chấm. Bấm 1 lần chấm để xem chi tiết điểm. */
 export default function OfficialSubmissionHistoryList({
   histories,
   officialHistoryId,
+  selectedHistoryId,
+  onSelect,
 }: OfficialSubmissionHistoryListProps) {
   const sortedHistories = [...histories].sort((a, b) => a.gradingRound - b.gradingRound)
 
@@ -35,15 +40,23 @@ export default function OfficialSubmissionHistoryList({
         <ol className="space-y-2">
           {sortedHistories.map((history) => {
             const isOfficial = history.historyId === officialHistoryId
+            const isSelected = history.historyId === selectedHistoryId
 
             return (
-              <li
-                key={history.historyId}
-                className={cn(
-                  'flex flex-col gap-3 rounded-lg border bg-bg-primary p-3 sm:flex-row sm:items-center sm:justify-between',
-                  isOfficial ? 'border-success/40 bg-success/5' : 'border-border-default',
-                )}
-              >
+              <li key={history.historyId}>
+                <button
+                  type="button"
+                  onClick={() => onSelect(history.historyId)}
+                  aria-pressed={isSelected}
+                  title="Xem chi tiết điểm của lần chấm này"
+                  className={cn(
+                    'flex w-full flex-col gap-3 rounded-lg border bg-bg-primary p-3 text-left transition-colors sm:flex-row sm:items-center sm:justify-between',
+                    isOfficial ? 'border-success/40 bg-success/5' : 'border-border-default',
+                    isSelected
+                      ? 'ring-2 ring-brand-orange/40 border-brand-orange'
+                      : 'hover:border-brand-orange/50 hover:bg-bg-muted/30',
+                  )}
+                >
                 <div className="min-w-0 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
                     {/* <span className="rounded-md bg-bg-muted px-2 py-0.5 text-xs font-semibold text-text-secondary">
@@ -97,6 +110,7 @@ export default function OfficialSubmissionHistoryList({
                     {history.totalScore}
                   </p>
                 </div>
+                </button>
               </li>
             )
           })}
