@@ -3,14 +3,19 @@ import type { OfficialSubmissionDetail } from '../types/official_submission'
 
 interface OfficialSubmissionDetailListProps {
   details: OfficialSubmissionDetail[]
+  /** Mô tả lần chấm đang xem, VD "AI · Le Minh Dang · Chính thức" */
+  subtitle?: string
 }
 
-/** Chi tiết điểm từng câu của lần chấm chính thức */
-export default function OfficialSubmissionDetailList({ details }: OfficialSubmissionDetailListProps) {
+/** Chi tiết điểm từng câu của 1 lần chấm */
+export default function OfficialSubmissionDetailList({ details, subtitle }: OfficialSubmissionDetailListProps) {
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-text-primary">Chi tiết điểm từng câu</h3>
+        <div className="min-w-0">
+          <h3 className="text-sm font-semibold text-text-primary">Chi tiết điểm từng câu</h3>
+          {subtitle && <p className="mt-0.5 truncate text-xs text-text-secondary">{subtitle}</p>}
+        </div>
 
         <span className="rounded-full bg-brand-orange/10 px-2.5 py-1 text-xs font-semibold text-brand-orange">
           {details.length} câu hỏi
