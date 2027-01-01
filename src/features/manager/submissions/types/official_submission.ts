@@ -26,6 +26,8 @@ export interface OfficialSubmissionHistory {
   createdBy: string
   createdById: string | null
   createdAt: string
+  /** Điểm từng câu của lần chấm này */
+  details: OfficialSubmissionDetail[]
 }
 
 export interface OfficialSubmission {
